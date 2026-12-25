@@ -93,7 +93,7 @@ const T = {
     scope0A: "Kinh tế tuần hoàn",
     scope0B: "& Quản lý chất thải",
     prize1: "Giải Nhất",
-    scope1: "Chung kết quốc gia Việt\u00A0Nam",
+    scope1: "Chung kết quốc gia\nViệt Nam",
     connectEyebrow: "KÊNH THÔNG TIN CHÍNH THỨC",
     connectTitle: "Kết nối & theo dõi RetriV™ tại\u00A0đây",
     connectText: "",
@@ -704,13 +704,11 @@ export default function Retriv() {
     if (teamPaused || teamDragging) return
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (mql.matches) return
-    // Photo #3 (3.jpg, index 2) stays on screen twice as long as other photos
-    const delay = teamIndex === 2 ? 8400 : 4200
     const id = window.setTimeout(() => {
       if (teamSectionVisibleRef.current && !document.hidden) {
         setTeamIndex((prev) => (prev + 1) % TEAM_PHOTOS.length)
       }
-    }, delay)
+    }, 5000)
     return () => window.clearTimeout(id)
   }, [teamPaused, teamDragging, teamIndex])
 
@@ -843,9 +841,10 @@ export default function Retriv() {
             <div
               ref={heroVideoRef}
               className={`hero-video ${isFullscreen ? "is-fullscreen" : ""}`}
-              onMouseMove={isFullscreen ? scheduleHideControls : undefined}
+              onMouseMove={scheduleHideControls}
+              onMouseEnter={scheduleHideControls}
               onMouseLeave={() => {
-                if (isFullscreen && isPlaying && !isScrubbingRef.current) setControlsVisible(false)
+                if (isPlaying && !isScrubbingRef.current) setControlsVisible(false)
               }}
             >
               <div className="hero-video-stage">
@@ -893,34 +892,11 @@ export default function Retriv() {
                 </div>
               </div>
 
-              {/* Modern docked control bar (below video so subtitles are never covered) */}
+              {/* YouTube-style transparent overlay control bar (hidden when not hovering) */}
               <div
-                className={`hero-vbar ${!isFullscreen || controlsVisible || !isPlaying || isScrubbing ? "is-visible" : ""}`}
+                className={`hero-vbar ${controlsVisible || !isPlaying || isScrubbing ? "is-visible" : ""}`}
                 onClick={(e) => e.stopPropagation()}
               >
-                <button
-                  type="button"
-                  className="hero-vbar-btn"
-                  aria-label={isPlaying ? "Pause" : "Play"}
-                  onClick={togglePlay}
-                >
-                  {isPlaying ? (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <rect x="6" y="5" width="4.5" height="14" rx="1.4" />
-                      <rect x="13.5" y="5" width="4.5" height="14" rx="1.4" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M7 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8.5 4.64A1 1 0 0 0 7 5.5Z" />
-                    </svg>
-                  )}
-                </button>
-
-                <span className="hero-vbar-time">
-                  {formatVideoTime(currentTime)}
-                  <span className="hero-vbar-dur"> / {formatVideoTime(duration)}</span>
-                </span>
-
                 <div
                   ref={progressRef}
                   className={`hero-vbar-progress ${isScrubbing ? "is-scrubbing" : ""}`}
@@ -945,56 +921,83 @@ export default function Retriv() {
                   </div>
                 </div>
 
-                <div className="hero-vbar-vol">
+                <div className="hero-vbar-row">
+                  <div className="hero-vbar-left">
+                    <button
+                      type="button"
+                      className="hero-vbar-btn"
+                      aria-label={isPlaying ? "Pause" : "Play"}
+                      onClick={togglePlay}
+                    >
+                      {isPlaying ? (
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <rect x="6" y="5" width="4.5" height="14" rx="1.4" />
+                          <rect x="13.5" y="5" width="4.5" height="14" rx="1.4" />
+                        </svg>
+                      ) : (
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M7 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8.5 4.64A1 1 0 0 0 7 5.5Z" />
+                        </svg>
+                      )}
+                    </button>
+
+                    <div className="hero-vbar-vol">
+                      <button
+                        type="button"
+                        className="hero-vbar-btn"
+                        aria-label={isMuted ? "Unmute" : "Mute"}
+                        onClick={toggleMute}
+                      >
+                        {isMuted ? (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
+                            <path d="m22 9-6 6M16 9l6 6" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13" />
+                          </svg>
+                        )}
+                      </button>
+                      <input
+                        type="range"
+                        className="hero-vbar-volume"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={isMuted ? 0 : volume}
+                        aria-label="Volume"
+                        style={{
+                          background: `linear-gradient(90deg, #30A5D4 ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,.35) ${(isMuted ? 0 : volume) * 100}%)`,
+                        }}
+                        onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                      />
+                    </div>
+
+                    <span className="hero-vbar-time">
+                      {formatVideoTime(currentTime)}
+                      <span className="hero-vbar-dur"> / {formatVideoTime(duration)}</span>
+                    </span>
+                  </div>
+
                   <button
                     type="button"
                     className="hero-vbar-btn"
-                    aria-label={isMuted ? "Unmute" : "Mute"}
-                    onClick={toggleMute}
+                    aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                    onClick={toggleFullscreen}
                   >
-                    {isMuted ? (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
-                        <path d="m22 9-6 6M16 9l6 6" />
+                    {isFullscreen ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
-                        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
                       </svg>
                     )}
                   </button>
-                  <input
-                    type="range"
-                    className="hero-vbar-volume"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={isMuted ? 0 : volume}
-                    aria-label="Volume"
-                    style={{
-                      background: `linear-gradient(90deg, #30A5D4 ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,.26) ${(isMuted ? 0 : volume) * 100}%)`,
-                    }}
-                    onChange={(e) => handleVolumeChange(Number(e.target.value))}
-                  />
                 </div>
-
-                <button
-                  type="button"
-                  className="hero-vbar-btn"
-                  aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  onClick={toggleFullscreen}
-                >
-                  {isFullscreen ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-                    </svg>
-                  )}
-                </button>
               </div>
             </div>
             <div className="hero-subtabs-wrap">
@@ -1298,7 +1301,16 @@ export default function Retriv() {
                     <AwardDividerSvg />
                     <strong className="award-prize">{t.prize1}</strong>
                     <h4>ClimateLaunchpad Vietnam 2026</h4>
-                    <p className="award-scope">{t.scope1}</p>
+                    <p className="award-scope">
+                      {t.scope1.includes("\n") ? (
+                        <>
+                          <span className="award-scope-prefix">{t.scope1.split("\n")[0]}</span>
+                          <span className="award-scope-name">{t.scope1.split("\n")[1]}</span>
+                        </>
+                      ) : (
+                        t.scope1
+                      )}
+                    </p>
                     <AwardDividerSvg />
                   </div>
                   <div className="award-branch right" aria-hidden="true">
@@ -1807,51 +1819,68 @@ html{
   -webkit-tap-highlight-color:transparent;
 }
 .retriv-page .hero-video-center-play{
-  width:clamp(54px, 12vw, 68px);
-  height:clamp(54px, 12vw, 68px);
+  position:relative;
+  width:clamp(54px, 11vw, 66px);
+  height:clamp(54px, 11vw, 66px);
   border-radius:50%;
-  background:rgba(12,42,72,.52);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  border:1.5px solid rgba(255,255,255,.38);
+  background:linear-gradient(135deg, rgba(48,165,212,.92) 0%, rgba(8,125,173,.95) 100%);
+  border:2px solid rgba(255,255,255,.88);
   color:#fff;
   display:grid; place-items:center;
-  box-shadow:0 10px 30px rgba(0,0,0,.28);
-  opacity:0; transform:scale(.84);
-  transition:opacity .25s ease, transform .25s cubic-bezier(.22,1,.36,1), background .2s ease;
+  box-shadow:0 0 0 7px rgba(48,165,212,.22), 0 12px 32px rgba(10,48,86,.34);
+  opacity:0; transform:scale(.82);
+  transition:opacity .25s ease, transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease;
+}
+.retriv-page .hero-video-center-play::before{
+  content:''; position:absolute; inset:-9px; border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.65);
+  opacity:0; pointer-events:none;
 }
 .retriv-page .hero-video-center-play svg{
-  width:clamp(22px, 5vw, 28px);
-  height:clamp(22px, 5vw, 28px);
-  margin-left:3px;
+  width:clamp(22px, 4.6vw, 27px);
+  height:clamp(22px, 4.6vw, 27px);
+  margin-left:0;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.22));
 }
 .retriv-page .hero-video-tap.is-paused .hero-video-center-play{
   opacity:1; transform:scale(1);
 }
+.retriv-page .hero-video-tap.is-paused .hero-video-center-play::before{
+  animation:rt-play-pulse 2.2s ease-out infinite;
+}
 .retriv-page .hero-video-tap.is-paused:hover .hero-video-center-play{
-  background:rgba(48,165,212,.88);
-  border-color:rgba(255,255,255,.8);
-  transform:scale(1.08);
+  transform:scale(1.09);
+  box-shadow:0 0 0 11px rgba(48,165,212,.28), 0 16px 38px rgba(8,125,173,.42);
+}
+.retriv-page .hero-video-tap.is-paused:active .hero-video-center-play{
+  transform:scale(.94);
+}
+@keyframes rt-play-pulse{
+  0%{opacity:.7; transform:scale(.92);}
+  100%{opacity:0; transform:scale(1.38);}
 }
 
 .retriv-page .hero-vbar{
-  position:relative; z-index:3; flex:0 0 auto;
-  height:clamp(40px, 7vw, 46px);
-  padding:0 clamp(10px, 2vw, 16px);
-  display:flex; align-items:center; gap:clamp(8px, 1.6vw, 12px);
-  background:linear-gradient(180deg, #102a46 0%, #0b1f35 100%);
-  border-top:1px solid rgba(255,255,255,.12);
+  position:absolute; left:0; right:0; bottom:0; z-index:3;
+  display:flex; flex-direction:column; gap:2px;
+  padding:20px clamp(10px, 2vw, 14px) clamp(6px, 1.4vw, 10px);
+  background:linear-gradient(0deg, rgba(0,0,0,.52) 0%, rgba(0,0,0,.18) 58%, transparent 100%);
   color:#fff;
-  opacity:1; transform:none; pointer-events:auto;
+  opacity:0; transform:translateY(6px); pointer-events:none;
+  transition:opacity .24s ease, transform .24s cubic-bezier(.22,1,.36,1);
+}
+.retriv-page .hero-vbar.is-visible{
+  opacity:1; transform:translateY(0); pointer-events:auto;
+}
+.retriv-page .hero-vbar-row{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.retriv-page .hero-vbar-left{
+  display:flex; align-items:center; gap:clamp(4px, 1.2vw, 8px); min-width:0;
 }
 .retriv-page .hero-video:fullscreen .hero-vbar,
 .retriv-page .hero-video.is-fullscreen .hero-vbar{
-  height:52px;
-  padding:0 20px;
-  border-radius:0;
-  border-top:1px solid rgba(255,255,255,.14);
-  background:linear-gradient(180deg, #102a46 0%, #0b1f35 100%);
-  opacity:1; transform:none; pointer-events:auto;
+  padding:28px 22px 14px;
 }
 .retriv-page .hero-vbar-btn{
   width:clamp(28px, 5vw, 32px);
@@ -2409,6 +2438,10 @@ html{
 .retriv-page .section-connect h2{font-size:clamp(24px,3.8vw,40px); margin-bottom:clamp(28px,4vw,44px); text-wrap:balance;}
 .retriv-page .connect-lead{font-size:17.5px; color:var(--rt-text-soft); margin-bottom:32px;}
 .retriv-page .connect-head{max-width:680px; margin:0 auto;}
+@media(min-width:900px){
+  .retriv-page .connect-head{max-width:none;}
+  .retriv-page .section-connect h2{white-space:nowrap;}
+}
 
 .retriv-page .connect-opt2{
   display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
