@@ -2110,8 +2110,7 @@ html{
   background:linear-gradient(180deg, rgba(11,40,77,.80) 0%, rgba(16,44,76,.18) 32%, transparent 62%);
 }
 .retriv-page .app-image-card .app-image-label{
-  position:absolute; z-index:2; top:20px; left:50%;
-  width:calc(100% - 28px);
+  position:absolute; z-index:2; top:20px; left:14px; right:14px;
   text-align:center;
   text-wrap:balance;
   white-space:normal; word-break:normal;
@@ -2119,22 +2118,22 @@ html{
   line-height:1.18; letter-spacing:-.3px; color:var(--rt-white);
   text-shadow:0 1px 6px rgba(0,0,0,.55);
   transform-origin:top center;
-  transform:translateX(-50%) scale(.8) translateZ(0);
+  transform:scale(.8) translateZ(0);
   opacity:.95;
   transition:transform .48s cubic-bezier(.22,.61,.36,1), opacity .28s ease;
   will-change:transform, opacity;
   pointer-events:none;
 }
 .retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
-  transform:translateX(-50%) scale(.62) translateZ(0);
+  transform:scale(.62) translateZ(0);
   opacity:.85;
 }
 .retriv-page .app-image-card.expanded .app-image-label{
-  transform:translateX(-50%) scale(1) translateZ(0);
+  transform:scale(1) translateZ(0);
   opacity:1;
 }
 .retriv-page .app-image-card.is-hidden .app-image-label{
-  transform:translateX(-50%) scale(.6) translateZ(0);
+  transform:scale(.8) translateZ(0);
   opacity:0;
   transition-duration:.18s;
 }
@@ -2255,17 +2254,21 @@ html{
   }
   .retriv-page .app-image-card.expanded{flex-grow:2.8;}
   .retriv-page .app-image-card .app-image-label{
-    top:14px; left:50%; width:calc(100% - 16px);
+    top:14px; left:8px; right:8px;
     font-size:21px; line-height:1.18; letter-spacing:-.2px;
-    transform:translateX(-50%) scale(.78) translateZ(0);
+    transform:scale(.78) translateZ(0);
   }
   .retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
-    width:138%;
-    transform:translateX(-50%) scale(.58) translateZ(0);
+    left:4px; right:4px;
+    transform:scale(.58) translateZ(0);
   }
   .retriv-page .app-image-card.expanded .app-image-label{
-    width:calc(100% - 20px);
-    transform:translateX(-50%) scale(1) translateZ(0);
+    left:10px; right:10px;
+    transform:scale(1) translateZ(0);
+  }
+  .retriv-page .app-image-card.is-hidden .app-image-label{
+    transform:scale(.78) translateZ(0);
+    opacity:0;
   }
   .retriv-page .app-navigation{padding-top:14px; gap:12px;}
 }
