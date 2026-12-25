@@ -9,37 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as Retriv2RouteImport } from './routes/retriv-2'
-import { Route as Retriv1RouteImport } from './routes/retriv-1'
-import { Route as RetrivRouteImport } from './routes/retriv'
-import { Route as LinktreeRouteImport } from './routes/linktree'
-import { Route as EcosystemVnfRouteImport } from './routes/ecosystem-vnf'
-import { Route as EcosystemRouteImport } from './routes/ecosystem'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EcosystemRouteImport } from './routes/ecosystem'
+import { Route as EcosystemVnfRouteImport } from './routes/ecosystem-vnf'
+import { Route as LinktreeRouteImport } from './routes/linktree'
+import { Route as RetrivRouteImport } from './routes/retriv'
 
-const Retriv2Route = Retriv2RouteImport.update({
-  id: '/retriv-2',
-  path: '/retriv-2',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Retriv1Route = Retriv1RouteImport.update({
-  id: '/retriv-1',
-  path: '/retriv-1',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RetrivRoute = RetrivRouteImport.update({
-  id: '/retriv',
-  path: '/retriv',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LinktreeRoute = LinktreeRouteImport.update({
-  id: '/linktree',
-  path: '/linktree',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EcosystemVnfRoute = EcosystemVnfRouteImport.update({
-  id: '/ecosystem-vnf',
-  path: '/ecosystem-vnf',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EcosystemRoute = EcosystemRouteImport.update({
@@ -47,9 +25,19 @@ const EcosystemRoute = EcosystemRouteImport.update({
   path: '/ecosystem',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const EcosystemVnfRoute = EcosystemVnfRouteImport.update({
+  id: '/ecosystem-vnf',
+  path: '/ecosystem-vnf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LinktreeRoute = LinktreeRouteImport.update({
+  id: '/linktree',
+  path: '/linktree',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RetrivRoute = RetrivRouteImport.update({
+  id: '/retriv',
+  path: '/retriv',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -59,8 +47,6 @@ export interface FileRoutesByFullPath {
   '/ecosystem-vnf': typeof EcosystemVnfRoute
   '/linktree': typeof LinktreeRoute
   '/retriv': typeof RetrivRoute
-  '/retriv-1': typeof Retriv1Route
-  '/retriv-2': typeof Retriv2Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +54,6 @@ export interface FileRoutesByTo {
   '/ecosystem-vnf': typeof EcosystemVnfRoute
   '/linktree': typeof LinktreeRoute
   '/retriv': typeof RetrivRoute
-  '/retriv-1': typeof Retriv1Route
-  '/retriv-2': typeof Retriv2Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,37 +62,14 @@ export interface FileRoutesById {
   '/ecosystem-vnf': typeof EcosystemVnfRoute
   '/linktree': typeof LinktreeRoute
   '/retriv': typeof RetrivRoute
-  '/retriv-1': typeof Retriv1Route
-  '/retriv-2': typeof Retriv2Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/'
-    | '/ecosystem'
-    | '/ecosystem-vnf'
-    | '/linktree'
-    | '/retriv'
-    | '/retriv-1'
-    | '/retriv-2'
+  fullPaths: '/' | '/ecosystem' | '/ecosystem-vnf' | '/linktree' | '/retriv'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/ecosystem'
-    | '/ecosystem-vnf'
-    | '/linktree'
-    | '/retriv'
-    | '/retriv-1'
-    | '/retriv-2'
+  to: '/' | '/ecosystem' | '/ecosystem-vnf' | '/linktree' | '/retriv'
   id:
-    | '__root__'
-    | '/'
-    | '/ecosystem'
-    | '/ecosystem-vnf'
-    | '/linktree'
-    | '/retriv'
-    | '/retriv-1'
-    | '/retriv-2'
+    '__root__' | '/' | '/ecosystem' | '/ecosystem-vnf' | '/linktree' | '/retriv'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,45 +78,15 @@ export interface RootRouteChildren {
   EcosystemVnfRoute: typeof EcosystemVnfRoute
   LinktreeRoute: typeof LinktreeRoute
   RetrivRoute: typeof RetrivRoute
-  Retriv1Route: typeof Retriv1Route
-  Retriv2Route: typeof Retriv2Route
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/retriv-2': {
-      id: '/retriv-2'
-      path: '/retriv-2'
-      fullPath: '/retriv-2'
-      preLoaderRoute: typeof Retriv2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/retriv-1': {
-      id: '/retriv-1'
-      path: '/retriv-1'
-      fullPath: '/retriv-1'
-      preLoaderRoute: typeof Retriv1RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/retriv': {
-      id: '/retriv'
-      path: '/retriv'
-      fullPath: '/retriv'
-      preLoaderRoute: typeof RetrivRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/linktree': {
-      id: '/linktree'
-      path: '/linktree'
-      fullPath: '/linktree'
-      preLoaderRoute: typeof LinktreeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ecosystem-vnf': {
-      id: '/ecosystem-vnf'
-      path: '/ecosystem-vnf'
-      fullPath: '/ecosystem-vnf'
-      preLoaderRoute: typeof EcosystemVnfRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ecosystem': {
@@ -165,11 +96,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EcosystemRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/ecosystem-vnf': {
+      id: '/ecosystem-vnf'
+      path: '/ecosystem-vnf'
+      fullPath: '/ecosystem-vnf'
+      preLoaderRoute: typeof EcosystemVnfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/linktree': {
+      id: '/linktree'
+      path: '/linktree'
+      fullPath: '/linktree'
+      preLoaderRoute: typeof LinktreeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/retriv': {
+      id: '/retriv'
+      path: '/retriv'
+      fullPath: '/retriv'
+      preLoaderRoute: typeof RetrivRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -181,8 +126,6 @@ const rootRouteChildren: RootRouteChildren = {
   EcosystemVnfRoute: EcosystemVnfRoute,
   LinktreeRoute: LinktreeRoute,
   RetrivRoute: RetrivRoute,
-  Retriv1Route: Retriv1Route,
-  Retriv2Route: Retriv2Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

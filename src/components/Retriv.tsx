@@ -7,18 +7,39 @@ const HERO_BG_URL = `${ASSET_BASE}/hero-bg.webp`
 const FOOTER_BG_URL = "/ecosystem-vnf/img/bg-footer.jpg"
 
 type Lang = "vi" | "en"
+type SubLang = "org" | "thai" | "zh" | "kr" | "ja" | "fr"
 type StreamId = "protein" | "mix" | "lipid"
 
-/* Hero intro videos hosted on Vimeo (iframe embed). Update IDs here when needed. */
-const HERO_VIMEO: Record<Lang, string> = {
-  vi: "1257722814",
-  en: "1257722815",
+/* Hero intro videos hosted on Vimeo (iframe embed). Keyed by `${lang}_${subLang}`. */
+const HERO_VIMEO: Record<`${Lang}_${SubLang}`, string> = {
+  vi_org: "1257722814",
+  vi_thai: "1257894601",
+  vi_zh: "1257894796",
+  vi_kr: "1257894602",
+  vi_ja: "1257894604",
+  vi_fr: "1257894668",
+
+  en_org: "1257894603",
+  en_thai: "1257894601",
+  en_zh: "1257894796",
+  en_kr: "1257894602",
+  en_ja: "1257894604",
+  en_fr: "1257894668",
 }
+
+const SUB_LANGS: ReadonlyArray<{ id: SubLang; label: Record<Lang, string> }> = [
+  { id: "org", label: { vi: "Việt", en: "English" } },
+  { id: "thai", label: { vi: "Thái", en: "Thai" } },
+  { id: "zh", label: { vi: "Trung", en: "Chinese" } },
+  { id: "kr", label: { vi: "Hàn", en: "Korean" } },
+  { id: "ja", label: { vi: "Nhật", en: "Japanese" } },
+  { id: "fr", label: { vi: "Pháp", en: "French" } },
+]
 
 /* ── Static copy ─────────────────────────────────────────────────────────── */
 const T = {
   vi: {
-    brandId: "RETRIV™ · THÀNH VIÊN CỦA VNF",
+    brandId: "RETRIV™ · MỘT THÀNH VIÊN CỦA VNF",
     navAbout: "Giới thiệu",
     navApp: "Ứng dụng",
     navVision: "Định hướng",
@@ -28,6 +49,7 @@ const T = {
     descMain: "Thu hồi dinh dưỡng từ nước thải sản xuất,",
     descTail: "hướng đến kinh tế tuần hoàn.",
     discover: "Khám phá RetriV™",
+    videoLangLabel: "Chọn ngôn ngữ video",
     connect: "Kết nối với chúng tôi",
     videoTitle: "Video giới thiệu RetriV™",
     videoPending: "Video giới thiệu đang được cập nhật",
@@ -64,10 +86,12 @@ const T = {
     prize1: "Giải Nhất",
     scope1: "Chung kết quốc gia Việt Nam",
     connectEyebrow: "KÊNH THÔNG TIN CHÍNH THỨC",
-    connectTitle: "Kết nối cùng RetriV™",
-    connectText:
-      "Cập nhật những câu chuyện, giải pháp và sáng kiến mới nhất từ RetriV™.",
+    connectTitle: "Kết nối & theo dõi RetriV™ tại đây",
+    connectText: "",
     website: "Khám phá website RetriV™",
+    followEyebrow: "Kết nối cùng RetriV™",
+    followText:
+      "Theo dõi các kênh của RetriV™ [br-m]để không bỏ lỡ những câu chuyện, [br-d]giải pháp và sáng kiến mới nhất [br-m]về thu hồi dinh dưỡng.",
     footSalesTitle: "LIÊN HỆ KINH DOANH",
     footSalesNote: "(Mobile, Viber, Zalo, WhatsApp, FB Messenger)",
     footHeadTitle: "TRỤ SỞ CHÍNH",
@@ -91,6 +115,7 @@ const T = {
     descMain: "Recovering nutrients from industrial wastewater",
     descTail: "for a circular economy.",
     discover: "Discover RetriV™",
+    videoLangLabel: "Select video language",
     connect: "Connect with us",
     videoTitle: "RetriV™ – Introduction Video",
     videoPending: "Introduction video pending",
@@ -127,10 +152,12 @@ const T = {
     prize1: "First Prize",
     scope1: "Vietnam National Final",
     connectEyebrow: "OFFICIAL CHANNELS",
-    connectTitle: "Connect with RetriV™",
-    connectText:
-      "Discover the latest stories, solutions and initiatives from RetriV™.",
-    website: "Explore RetriV™'s website",
+    connectTitle: "Connect & follow RetriV™ here",
+    connectText: "",
+    website: "Explore RetriV's website",
+    followEyebrow: "Stay connected with RetriV™",
+    followText:
+      "Follow RetriV™ channels [br-m]to stay updated on our latest stories, [br-d]solutions, and initiatives [br-m]in nutrient recovery.",
     footSalesTitle: "CONTACT SALES",
     footSalesNote: "(Mobile, Viber, Zalo, WhatsApp, FB Messenger)",
     footHeadTitle: "HEADQUARTERS",
@@ -205,198 +232,161 @@ const TEAM_PHOTOS: ReadonlyArray<{
   image: string
   title: Record<Lang, string>
 }> = [
-  {
-    image: `${ASSET_BASE}/team-1.webp`,
-    title: {
-      vi: "Đội ngũ VNF và RetriV™ tại Net Zero Challenge 2025",
-      en: "VNF and RetriV™ at Net Zero Challenge 2025",
-    },
+  "1.png",
+  "2.png",
+  "3.png",
+  "4.png",
+  "5.png",
+  "6.jpg",
+  "7.jpg",
+  "8.jpg",
+  "9.jpg",
+  "10.jpeg",
+  "11.jpg",
+  "12.jpg",
+  "13.jpg",
+].map((file, idx) => ({
+  image: `${ASSET_BASE}/circular-vision/${file}`,
+  title: {
+    vi: `Đội ngũ RetriV™ ${idx + 1}`,
+    en: `RetriV™ team ${idx + 1}`,
   },
-  {
-    image: `${ASSET_BASE}/team-2.webp`,
-    title: { vi: "Đội ngũ RetriV™", en: "RetriV™ team" },
-  },
-  {
-    image: `${ASSET_BASE}/team-3.webp`,
-    title: { vi: "Đội ngũ RetriV™", en: "RetriV™ team" },
-  },
-  {
-    image: `${ASSET_BASE}/team-4.webp`,
-    title: { vi: "Đội ngũ RetriV™", en: "RetriV™ team" },
-  },
-  {
-    image: `${ASSET_BASE}/team-5.webp`,
-    title: { vi: "Đội ngũ tại InnoEx", en: "Team at InnoEx" },
-  },
-]
+}))
 
-/* ── Inline SVG helpers ──────────────────────────────────────────────────── */
-function LaurelSvg({ gradId }: { gradId: string }) {
-  return (
-    <svg viewBox="0 0 72 134" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#e6c76b" />
-          <stop offset=".42" stopColor="#b58939" />
-          <stop offset=".7" stopColor="#e7c576" />
-          <stop offset="1" stopColor="#926923" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M66 126 C14 112 5 69 36 10"
-        fill="none"
-        stroke={`url(#${gradId})`}
-        strokeWidth="2.3"
-        strokeLinecap="round"
-      />
-      {[
-        "translate(30 20) rotate(-21) scale(0.87)",
-        "translate(24 34) rotate(-34) scale(1)",
-        "translate(19 49) rotate(-54) scale(1.03)",
-        "translate(18 65) rotate(-66) scale(1.05)",
-        "translate(23 81) rotate(-82) scale(1.04)",
-        "translate(33 96) rotate(-99) scale(1.05)",
-        "translate(45 108) rotate(-115) scale(0.98)",
-        "translate(57 117) rotate(-126) scale(0.8)",
-      ].map((tr, idx) => (
-        <g key={idx} transform={tr}>
-          <path d="M0 2 Q-17 -6 -12 -25 Q2 -16 0 2Z" fill={`url(#${gradId})`} />
-          <path d="M1 4 Q18 -4 13 -22 Q-1 -13 1 4Z" fill={`url(#${gradId})`} />
-          <path
-            d="M-1 0 L-10 -17 M2 1 L11 -15"
-            fill="none"
-            stroke="#f9e3a5"
-            strokeWidth=".55"
-            opacity=".65"
-          />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-function CupSvg({ gradId }: { gradId: string }) {
-  const sheenId = `${gradId}-sheen`
-  const glowId = `${gradId}-glow`
-  return (
-    <svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF7C8" />
-          <stop offset="28%" stopColor="#F6D165" />
-          <stop offset="55%" stopColor="#D49722" />
-          <stop offset="80%" stopColor="#F7D97E" />
-          <stop offset="100%" stopColor="#8E5B0E" />
-        </linearGradient>
-        <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity=".85" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id={glowId} cx="50%" cy="42%" r="50%">
-          <stop offset="0%" stopColor="#FFE98F" stopOpacity=".55" />
-          <stop offset="60%" stopColor="#F5C84B" stopOpacity=".18" />
-          <stop offset="100%" stopColor="#F5C84B" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Soft golden aura behind cup */}
-      <circle cx="36" cy="34" r="32" fill={`url(#${glowId})`} />
-
-      {/* Handles */}
-      <path
-        d="M21 17H10v8c0 9.5 6.5 14.5 16.5 15.5 M51 17h11v8c0 9.5-6.5 14.5-16.5 15.5"
-        fill="none"
-        stroke={`url(#${gradId})`}
-        strokeWidth="4.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-
-      {/* Chalice body & pedestal */}
-      <path
-        d="M20 11h32l-2 22q-1 13.5-11.5 16.5v8.5h9v5.5H24.5V58h9v-8.5Q23 46.5 22 33z"
-        fill={`url(#${gradId})`}
-        stroke="#A87114"
-        strokeWidth=".85"
-      />
-
-      {/* Glossy metallic highlight streak */}
-      <path
-        d="M24 14h6l-1.2 19q-.6 8 4 12.5-6.5-3.5-7.5-12.5z"
-        fill={`url(#${sheenId})`}
-        opacity=".7"
-      />
-
-      {/* Rim & base bevel highlights */}
-      <path
-        d="M22 13h28M27 60.5h18"
-        stroke="#FFF9D6"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-
-      {/* Radiant center star */}
-      <path
-        d="m36 18 3.2 7.2 7.8.6-5.9 5.1 1.8 7.6-6.9-4.2-6.9 4.2 1.8-7.6-5.9-5.1 7.8-.6z"
-        fill="#FFFBE6"
-        stroke="#E8B838"
-        strokeWidth=".6"
-      />
-
-      {/* Top sparkle */}
-      <path
-        className="rt-sparkle rt-sparkle--1"
-        d="M54 7 L55.2 10 L58.2 11.2 L55.2 12.4 L54 15.4 L52.8 12.4 L49.8 11.2 L52.8 10 Z"
-        fill="#FFF5BD"
-      />
-    </svg>
-  )
-}
+const INDUSTRY_COUNT = INDUSTRIES.length
+const INDUSTRY_RING = [...INDUSTRIES, ...INDUSTRIES, ...INDUSTRIES]
 
 /* ── Page Component ──────────────────────────────────────────────────────── */
 export default function Retriv() {
   const [lang, setLang] = useState<Lang>("vi")
-  const [activeStream, setActiveStream] = useState<StreamId>("protein")
-  const [industryIndex, setIndustryIndex] = useState(0)
+  const [subLang, setSubLang] = useState<SubLang>("org")
+  const [industryIndex, setIndustryIndex] = useState(INDUSTRY_COUNT)
+  const [visibleStart, setVisibleStart] = useState(INDUSTRY_COUNT)
+  const [visibleCount, setVisibleCount] = useState(3)
+  const [ringNoTransition, setRingNoTransition] = useState(false)
   const [industryPaused, setIndustryPaused] = useState(false)
   const [teamIndex, setTeamIndex] = useState(0)
   const [teamPaused, setTeamPaused] = useState(false)
   const [teamDragging, setTeamDragging] = useState(false)
+  const [videoLoading, setVideoLoading] = useState(true)
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [isHiding, setIsHiding] = useState(false)
 
+  const videoLoadTimerRef = useRef<number | null>(null)
   const industryPanelRef = useRef<HTMLDivElement>(null)
   const industryVisibleRef = useRef(true)
-  const industryFrameRef = useRef<HTMLDivElement>(null)
+  const lastIndustryActionRef = useRef(Date.now())
   const teamSectionVisibleRef = useRef(true)
   const teamCarouselRef = useRef<HTMLDivElement>(null)
   const teamDragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null)
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const t = T[lang]
-  const visibleIndustryIndices = INDUSTRIES.map((d, i) =>
-    d.group === activeStream ? i : -1
-  ).filter((i) => i >= 0)
-
-  const safeIndustryIndex = visibleIndustryIndices.includes(industryIndex)
-    ? industryIndex
-    : visibleIndustryIndices[0]
-  const currentIndustry = INDUSTRIES[safeIndustryIndex]
   const currentTeam = TEAM_PHOTOS[teamIndex]
+  const currentVimeoId = HERO_VIMEO[`${lang}_${subLang}`]
+  const activeIndustryDot =
+    ((industryIndex % INDUSTRY_COUNT) + INDUSTRY_COUNT) % INDUSTRY_COUNT
 
-  const selectStream = (stream: StreamId) => {
-    setActiveStream(stream)
-    const firstIdx = INDUSTRIES.findIndex((d) => d.group === stream)
-    if (firstIdx >= 0) setIndustryIndex(firstIdx)
+  useEffect(() => {
+    setVideoLoading(true)
+    if (videoLoadTimerRef.current) {
+      window.clearTimeout(videoLoadTimerRef.current)
+      videoLoadTimerRef.current = null
+    }
+    const safetyTimer = window.setTimeout(() => {
+      setVideoLoading(false)
+    }, 4000)
+    return () => {
+      window.clearTimeout(safetyTimer)
+      if (videoLoadTimerRef.current) {
+        window.clearTimeout(videoLoadTimerRef.current)
+        videoLoadTimerRef.current = null
+      }
+    }
+  }, [currentVimeoId])
+
+  const handleVideoLoad = () => {
+    if (videoLoadTimerRef.current) window.clearTimeout(videoLoadTimerRef.current)
+    videoLoadTimerRef.current = window.setTimeout(() => {
+      setVideoLoading(false)
+      videoLoadTimerRef.current = null
+    }, 260)
   }
 
-  const stepIndustry = (delta: number) => {
-    const pos = visibleIndustryIndices.indexOf(safeIndustryIndex)
-    const nextPos =
-      (pos + delta + visibleIndustryIndices.length) %
-      visibleIndustryIndices.length
-    setIndustryIndex(visibleIndustryIndices[nextPos])
+  const visibleCountRef = useRef(visibleCount)
+  visibleCountRef.current = visibleCount
+
+  const shiftIndustryWindow = (pos: number, start: number, count: number) => {
+    let nextStart = start
+    if (pos < nextStart) nextStart = pos
+    else if (pos > nextStart + count - 1) nextStart = pos - (count - 1)
+    return Math.max(0, Math.min(INDUSTRY_RING.length - count, nextStart))
   }
+
+  const activateIndustry = (targetPos: number, manual = false) => {
+    const clampedPos = Math.max(0, Math.min(INDUSTRY_RING.length - 1, targetPos))
+    if (manual) lastIndustryActionRef.current = Date.now()
+    setRingNoTransition(false)
+    setIndustryIndex(clampedPos)
+    setVisibleStart((prevStart) =>
+      shiftIndustryWindow(clampedPos, prevStart, visibleCountRef.current)
+    )
+  }
+
+  const jumpToIndustryDot = (dotIdx: number) => {
+    let diff = dotIdx - activeIndustryDot
+    if (diff > INDUSTRY_COUNT / 2) diff -= INDUSTRY_COUNT
+    if (diff < -INDUSTRY_COUNT / 2) diff += INDUSTRY_COUNT
+    activateIndustry(industryIndex + diff, true)
+  }
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 700px)")
+    const apply = () => setVisibleCount(mq.matches ? 2 : 3)
+    apply()
+    mq.addEventListener("change", apply)
+    return () => mq.removeEventListener("change", apply)
+  }, [])
+
+  useEffect(() => {
+    setVisibleStart((prevStart) =>
+      shiftIndustryWindow(industryIndex, prevStart, visibleCount)
+    )
+  }, [visibleCount, industryIndex])
+
+  /* Silently re-center the infinite ring inside the middle block after transition */
+  useEffect(() => {
+    let shift = 0
+    if (visibleStart < 4) shift = INDUSTRY_COUNT
+    else if (visibleStart >= INDUSTRY_COUNT * 2) shift = -INDUSTRY_COUNT
+    if (!shift) return
+
+    let raf1 = 0
+    let raf2 = 0
+    const timer = window.setTimeout(() => {
+      setRingNoTransition(true)
+      setIndustryIndex((prev) => prev + shift)
+      setVisibleStart((prev) => prev + shift)
+      raf1 = window.requestAnimationFrame(() => {
+        raf2 = window.requestAnimationFrame(() => {
+          setRingNoTransition(false)
+        })
+      })
+    }, 520)
+
+    return () => {
+      window.clearTimeout(timer)
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
+    }
+  }, [visibleStart])
+
+  const stepIndustry = (delta: number, manual = true) => {
+    activateIndustry(industryIndex + delta, manual)
+  }
+
+  const stepIndustryRef = useRef(stepIndustry)
+  stepIndustryRef.current = stepIndustry
 
   const stepTeam = (delta: number) => {
     setTeamIndex((prev) => (prev + delta + TEAM_PHOTOS.length) % TEAM_PHOTOS.length)
@@ -447,16 +437,7 @@ export default function Retriv() {
     }
   }
 
-  /* Subtle fade-in when switching industry photo */
-  useEffect(() => {
-    const el = industryFrameRef.current
-    if (!el) return
-    el.classList.remove("rt-fade-in")
-    void el.offsetWidth
-    el.classList.add("rt-fade-in")
-  }, [safeIndustryIndex])
-
-  /* Industry carousel auto-play */
+  /* Industry rail auto-play (matches V14.1: 4.7s after last interaction) */
   useEffect(() => {
     const el = industryPanelRef.current
     if (!el) return
@@ -464,7 +445,7 @@ export default function Retriv() {
       (entries) => {
         industryVisibleRef.current = entries[0]?.isIntersecting ?? false
       },
-      { threshold: 0.25 }
+      { threshold: 0.3 }
     )
     obs.observe(el)
     return () => obs.disconnect()
@@ -474,21 +455,18 @@ export default function Retriv() {
     if (industryPaused) return
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (mql.matches) return
-    const indices = INDUSTRIES.map((d, i) =>
-      d.group === activeStream ? i : -1
-    ).filter((i) => i >= 0)
-    if (indices.length <= 1) return
     const id = window.setInterval(() => {
-      if (industryVisibleRef.current && !document.hidden) {
-        setIndustryIndex((prev) => {
-          const pos = indices.indexOf(prev)
-          const nextPos = pos >= 0 ? (pos + 1) % indices.length : 0
-          return indices[nextPos]
-        })
+      if (
+        industryVisibleRef.current &&
+        !document.hidden &&
+        Date.now() - lastIndustryActionRef.current >= 4700
+      ) {
+        lastIndustryActionRef.current = Date.now()
+        stepIndustryRef.current(1, false)
       }
-    }, 3800)
+    }, 500)
     return () => window.clearInterval(id)
-  }, [activeStream, industryPaused, safeIndustryIndex])
+  }, [industryPaused])
 
   /* Team carousel auto-play */
   useEffect(() => {
@@ -588,7 +566,8 @@ export default function Retriv() {
                 alt="RetriV™ – Retrieve the flow, renew the glow"
               />
             </a>
-            <div className="langtoggle" aria-label="Language">
+            <div className="langtoggle" data-lang={lang} aria-label="Language">
+              <span className="langtoggle-thumb" aria-hidden="true" />
               <button
                 type="button"
                 className={lang === "vi" ? "active" : ""}
@@ -643,251 +622,209 @@ export default function Retriv() {
           <div className="hero-media">
             <div className="hero-video reveal">
               <iframe
-                key={`hero-vimeo-${lang}`}
+                key={currentVimeoId}
                 className="hero-video-embed"
                 width={1920}
                 height={1080}
-                src={`https://player.vimeo.com/video/${HERO_VIMEO[lang]}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=0&muted=1&lang=en&quality=720p&title=0&byline=0&portrait=0&logourl=`}
-                title={t.videoTitle}
+                src={`https://player.vimeo.com/video/${currentVimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=0&muted=1&lang=en&quality=720p&title=0&byline=0&portrait=0&logourl=`}
+                title={`${t.videoTitle} — ${lang} / ${subLang}`}
                 allow="fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
+                onLoad={handleVideoLoad}
               />
+              <div
+                className={`hero-video-loader ${videoLoading ? "" : "is-hidden"}`}
+                aria-hidden={!videoLoading}
+              >
+                <div className="hero-video-loader-ring">
+                  <span className="hero-video-spinner" aria-hidden="true" />
+                  <div className="hero-video-loader-disc">
+                    <img
+                      src={`${ASSET_BASE}/logo-footer.png`}
+                      alt="RetriV™"
+                      className="hero-video-loader-logo"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="hero-subtabs-wrap">
+              <div className="hero-subtabs-label">{t.videoLangLabel}</div>
+              <div
+                className="hero-subtabs"
+                role="tablist"
+                aria-label={t.videoLangLabel}
+              >
+                {SUB_LANGS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={subLang === s.id}
+                    aria-label={s.label[lang]}
+                    className={`hero-subtab ${subLang === s.id ? "active" : ""}`}
+                    onClick={() => setSubLang(s.id)}
+                  >
+                    {s.label[lang]}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============ APPLICATIONS ============ */}
+      {/* ============ APPLICATIONS (V14.1 sliding 3-card expandable rail) ============ */}
       <section id="applications" className="section-apps">
         <div className="wrap">
           <div className="section-head reveal">
             <h2>{t.appTitle}</h2>
           </div>
 
-          <div className="apps-split">
-            <div className="stream-panel reveal">
-              <h3>{t.streamHeading}</h3>
-              <div className="stream-pills">
-                <button
-                  type="button"
-                  className={`stream-pill stream-pill--protein ${
-                    activeStream === "protein" ? "active" : ""
-                  }`}
-                  aria-pressed={activeStream === "protein"}
-                  onClick={() => selectStream("protein")}
-                >
-                  <span className="stream-icon stream-icon--protein" aria-hidden="true">
-                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="rtIconProt" x1="6" y1="4" x2="30" y2="33" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#67D4F6" />
-                          <stop offset="55%" stopColor="#30A5D4" />
-                          <stop offset="100%" stopColor="#0E6B9B" />
-                        </linearGradient>
-                      </defs>
-                      {/* Sculpted water drop silhouette */}
-                      <path
-                        d="M18 3.5C18 3.5 8 14.2 8 21.4C8 27.1 12.5 31.8 18 31.8C23.5 31.8 28 27.1 28 21.4C28 14.2 18 3.5 18 3.5Z"
-                        fill="url(#rtIconProt)"
-                      />
-                      {/* Specular liquid highlight */}
-                      <path
-                        d="M13 18.5C12.3 21.8 13.4 25.4 16.2 27.2"
-                        stroke="#E0F7FF"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        opacity=".65"
-                      />
-                      {/* Protein peptide cluster inside */}
-                      <path
-                        d="M15 19.5L18.5 15.8L22 19.5L18.5 23.8Z"
-                        stroke="#FFFFFF"
-                        strokeWidth="1.4"
-                        strokeLinejoin="round"
-                        opacity=".9"
-                      />
-                      <circle cx="18.5" cy="15.5" r="2.1" fill="#FFFFFF" />
-                      <circle cx="14.6" cy="20" r="1.9" fill="#D9F6FF" />
-                      <circle cx="22.4" cy="20" r="1.9" fill="#D9F6FF" />
-                      <circle cx="18.5" cy="24.2" r="2.1" fill="#FFFFFF" />
-                    </svg>
-                  </span>
-                  <span className="stream-copy">
-                    <span className="stream-label">{t.protein}</span>
-                    <span className="stream-sub">{t.proteinSub}</span>
-                  </span>
-                  <span className="stream-chev" aria-hidden="true">›</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`stream-pill stream-pill--mix ${
-                    activeStream === "mix" ? "active" : ""
-                  }`}
-                  aria-pressed={activeStream === "mix"}
-                  onClick={() => selectStream("mix")}
-                >
-                  <span className="stream-icon stream-icon--mix" aria-hidden="true">
-                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="rtIconMixA" x1="5" y1="6" x2="22" y2="24" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#65D3F5" />
-                          <stop offset="100%" stopColor="#1D8CC0" />
-                        </linearGradient>
-                        <linearGradient id="rtIconMixB" x1="14" y1="12" x2="31" y2="30" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#94E06C" />
-                          <stop offset="100%" stopColor="#3B9B32" />
-                        </linearGradient>
-                      </defs>
-                      {/* Swirling blue protein-water arc */}
-                      <path
-                        d="M17.8 5C11.2 5 6 10.3 6 17C6 21.8 8.8 25.9 12.9 27.8C11.2 24.4 11.4 20.1 13.9 16.9C16.2 13.9 20.1 12.8 23.6 13.8C22.4 8.7 20.4 5 17.8 5Z"
-                        fill="url(#rtIconMixA)"
-                      />
-                      {/* Swirling green bio-blend arc */}
-                      <path
-                        d="M18.2 31C24.8 31 30 25.7 30 19C30 14.2 27.2 10.1 23.1 8.2C24.8 11.6 24.6 15.9 22.1 19.1C19.8 22.1 15.9 23.2 12.4 22.2C13.6 27.3 15.6 31 18.2 31Z"
-                        fill="url(#rtIconMixB)"
-                      />
-                      {/* Luminous center balance droplet */}
-                      <circle cx="18" cy="18" r="3.4" fill="#FFFFFF" opacity=".95" />
-                      <circle cx="18" cy="18" r="1.6" fill="#59B943" />
-                    </svg>
-                  </span>
-                  <span className="stream-copy">
-                    <span className="stream-label">{t.mix}</span>
-                    <span className="stream-sub">{t.mixSub}</span>
-                  </span>
-                  <span className="stream-chev" aria-hidden="true">›</span>
-                </button>
-
-                <button
-                  type="button"
-                  className={`stream-pill stream-pill--lipid ${
-                    activeStream === "lipid" ? "active" : ""
-                  }`}
-                  aria-pressed={activeStream === "lipid"}
-                  onClick={() => selectStream("lipid")}
-                >
-                  <span className="stream-icon stream-icon--lipid" aria-hidden="true">
-                    <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <defs>
-                        <linearGradient id="rtIconLipid" x1="8" y1="6" x2="26" y2="32" gradientUnits="userSpaceOnUse">
-                          <stop offset="0%" stopColor="#FFE98A" />
-                          <stop offset="48%" stopColor="#F2B830" />
-                          <stop offset="100%" stopColor="#C47D0E" />
-                        </linearGradient>
-                        <radialGradient id="rtIconLipidOrb" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#FFF8D2" />
-                          <stop offset="55%" stopColor="#F6C23E" />
-                          <stop offset="100%" stopColor="#C98312" />
-                        </radialGradient>
-                      </defs>
-                      {/* Main rich golden oil droplet */}
-                      <path
-                        d="M15.8 5.2C15.8 5.2 7.2 14.8 7.2 21.6C7.2 26.8 11.1 31 15.8 31C20.5 31 24.4 26.8 24.4 21.6C24.4 14.8 15.8 5.2 15.8 5.2Z"
-                        fill="url(#rtIconLipid)"
-                      />
-                      {/* Glossy liquid highlight inside drop */}
-                      <path
-                        d="M11.6 19.2C11.1 22.2 12.2 25.5 14.8 27"
-                        stroke="#FFFBE6"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        opacity=".85"
-                      />
-                      {/* Floating golden lipid micro-spheres */}
-                      <circle cx="26.8" cy="13.5" r="3.6" fill="url(#rtIconLipidOrb)" />
-                      <circle cx="25.8" cy="12.3" r="1.1" fill="#FFFDF0" opacity=".85" />
-                      <circle cx="28.6" cy="23.2" r="2.4" fill="url(#rtIconLipidOrb)" />
-                    </svg>
-                  </span>
-                  <span className="stream-copy">
-                    <span className="stream-label">{t.lipid}</span>
-                    <span className="stream-sub">{t.lipidSub}</span>
-                  </span>
-                  <span className="stream-chev" aria-hidden="true">›</span>
-                </button>
-              </div>
-            </div>
+          <div
+            className="app-expand-wrap reveal"
+            onMouseEnter={() => setIndustryPaused(true)}
+            onMouseLeave={() => setIndustryPaused(false)}
+          >
+            <button
+              type="button"
+              className="app-side-btn prev"
+              aria-label={t.prevApp}
+              onClick={() => stepIndustry(-1, true)}
+            >
+              <svg viewBox="0 0 24 44" fill="none" aria-hidden="true">
+                <path
+                  d="M18 4L6 22L18 40"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
 
             <div
               ref={industryPanelRef}
-              className="industry-panel reveal"
-              onMouseEnter={() => setIndustryPaused(true)}
-              onMouseLeave={() => setIndustryPaused(false)}
+              className="app-expand"
+              data-no-transition={ringNoTransition ? "true" : undefined}
+              aria-label={t.appTitle}
               onFocus={() => setIndustryPaused(true)}
               onBlur={() => setIndustryPaused(false)}
-            >
-            <h3>{t.industryHeading}</h3>
-            <div className="industry-card">
-              <div className="industry-tab-wrap">
-                <div
-                  className="industry-tabs"
-                  role="tablist"
-                  aria-label={t.industryHeading}
-                  style={{
-                    gridTemplateColumns: `repeat(${visibleIndustryIndices.length}, minmax(0, 1fr))`,
-                  }}
-                >
-                  {visibleIndustryIndices.map((idx) => {
-                    const item = INDUSTRIES[idx]
-                    const isActive = idx === safeIndustryIndex
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        className={`industry-tab ${isActive ? "active" : ""}`}
-                        onClick={() => setIndustryIndex(idx)}
-                      >
-                        {item.label[lang]}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div
-                ref={industryFrameRef}
-                className="industry-frame"
-                role="tabpanel"
-                onTouchStart={handleTouchStart}
-                onTouchEnd={(e) =>
-                  handleTouchEnd(
-                    e,
-                    () => stepIndustry(-1),
-                    () => stepIndustry(1)
-                  )
+              onPointerDown={() => {
+                lastIndustryActionRef.current = Date.now()
+              }}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={(e) =>
+                handleTouchEnd(
+                  e,
+                  () => stepIndustry(-1, true),
+                  () => stepIndustry(1, true)
+                )
+              }
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                  e.preventDefault()
+                  stepIndustry(e.key === "ArrowRight" ? 1 : -1, true)
                 }
-              >
-                <img
-                  src={currentIndustry.image}
-                  alt={currentIndustry.label[lang]}
-                />
-                <div className="industry-caption">
-                  <strong>{currentIndustry.label[lang]}</strong>
-                </div>
-              </div>
+              }}
+            >
+              {INDUSTRY_RING.map((item, idx) => {
+                const lastVisible = visibleStart + visibleCount - 1
+                const isHidden = idx < visibleStart || idx > lastVisible
+                const isExpanded = idx === industryIndex
+                const isLastVisible = idx === lastVisible
+                return (
+                  <button
+                    key={`${item.key}-${idx}`}
+                    type="button"
+                    data-industry-index={idx}
+                    tabIndex={isHidden ? -1 : 0}
+                    aria-hidden={isHidden || undefined}
+                    aria-pressed={isExpanded}
+                    aria-label={item.label[lang]}
+                    className={[
+                      "app-image-card",
+                      isExpanded ? "expanded" : "",
+                      isHidden ? "is-hidden" : "",
+                      isLastVisible ? "is-last-visible" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onClick={() => activateIndustry(idx, true)}
+                  >
+                    <img src={item.image} alt="" decoding="async" />
+                    <span className="app-image-label">{item.label[lang]}</span>
+                  </button>
+                )
+              })}
+            </div>
 
-              <div className="carousel-dots" aria-label={t.appTitle}>
-                {visibleIndustryIndices.map((idx) => {
-                  const isActive = idx === safeIndustryIndex
-                  return (
-                    <button
-                      key={INDUSTRIES[idx].key}
-                      type="button"
-                      className={isActive ? "active" : ""}
-                      aria-current={isActive ? "true" : undefined}
-                      aria-label={INDUSTRIES[idx].label[lang]}
-                      onClick={() => setIndustryIndex(idx)}
-                    />
-                  )
-                })}
-              </div>
+            <button
+              type="button"
+              className="app-side-btn next"
+              aria-label={t.nextApp}
+              onClick={() => stepIndustry(1, true)}
+            >
+              <svg viewBox="0 0 24 44" fill="none" aria-hidden="true">
+                <path
+                  d="M6 4L18 22L6 40"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div className="app-navigation reveal">
+            <button
+              type="button"
+              className="app-nav-btn prev"
+              aria-label={t.prevApp}
+              onClick={() => stepIndustry(-1, true)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M15 5L8 12L15 19"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <div className="carousel-dots" aria-label={t.appTitle}>
+              {INDUSTRIES.map((item, idx) => {
+                const isActive = idx === activeIndustryDot
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={isActive ? "active" : ""}
+                    aria-current={isActive ? "true" : undefined}
+                    aria-label={item.label[lang]}
+                    onClick={() => jumpToIndustryDot(idx)}
+                  />
+                )
+              })}
             </div>
-            </div>
+            <button
+              type="button"
+              className="app-nav-btn next"
+              aria-label={t.nextApp}
+              onClick={() => stepIndustry(1, true)}
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M9 5L16 12L9 19"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </section>
@@ -919,6 +856,26 @@ export default function Retriv() {
               alt={currentTeam.title[lang]}
               draggable={false}
             />
+            <button
+              type="button"
+              className="team-arrow prev"
+              aria-label={t.prevPhoto}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={() => stepTeam(-1)}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="team-arrow next"
+              aria-label={t.nextPhoto}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={() => stepTeam(1)}
+            >
+              ›
+            </button>
           </div>
         </div>
 
@@ -927,14 +884,26 @@ export default function Retriv() {
           <div id="awards" className="award-band reveal">
             <div className="award-grid">
               <article className="award-item">
-                <div className="laurel">
-                  <LaurelSvg gradId="rtGoldL0" />
-                </div>
-                <div className="award-copy">
-                  <div className="cup">
-                    <CupSvg gradId="rtGoldCup0" />
+                <div className="award-crest">
+                  <div className="award-wreath" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      alt=""
+                      decoding="async"
+                    />
                   </div>
-                  <strong>{t.prize0}</strong>
+                  <div className="award-crest-inner">
+                    <div className="award-medal" aria-hidden="true">
+                      <img
+                        src={`${ASSET_BASE}/awards/medal-1.png`}
+                        alt=""
+                        decoding="async"
+                      />
+                    </div>
+                    <strong className="award-prize">{t.prize0}</strong>
+                  </div>
+                </div>
+                <div className="award-meta">
                   <h4>Net Zero Challenge 2025</h4>
                   <p className="award-scope">
                     <span className="award-scope-prefix">{t.scope0Prefix}</span>
@@ -944,25 +913,31 @@ export default function Retriv() {
                     </span>
                   </p>
                 </div>
-                <div className="laurel right">
-                  <LaurelSvg gradId="rtGoldL1" />
-                </div>
               </article>
 
               <article className="award-item">
-                <div className="laurel">
-                  <LaurelSvg gradId="rtGoldL2" />
-                </div>
-                <div className="award-copy">
-                  <div className="cup">
-                    <CupSvg gradId="rtGoldCup1" />
+                <div className="award-crest">
+                  <div className="award-wreath" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      alt=""
+                      decoding="async"
+                    />
                   </div>
-                  <strong>{t.prize1}</strong>
+                  <div className="award-crest-inner">
+                    <div className="award-medal" aria-hidden="true">
+                      <img
+                        src={`${ASSET_BASE}/awards/medal-1.png`}
+                        alt=""
+                        decoding="async"
+                      />
+                    </div>
+                    <strong className="award-prize">{t.prize1}</strong>
+                  </div>
+                </div>
+                <div className="award-meta">
                   <h4>ClimateLaunchpad Vietnam 2026</h4>
                   <p className="award-scope">{t.scope1}</p>
-                </div>
-                <div className="laurel right">
-                  <LaurelSvg gradId="rtGoldL3" />
                 </div>
               </article>
             </div>
@@ -975,70 +950,124 @@ export default function Retriv() {
         <div className="wrap reveal">
           <div className="connect-head">
             <h2>{t.connectTitle}</h2>
-            <p className="connect-lead">{t.connectText}</p>
           </div>
-          <div className="connect-opt1">
+          <div className="connect-opt2">
             <a
-              className="opt1-card opt1-card--fb"
+              className="opt2-tile"
               href="https://www.facebook.com/retrivvnf"
               target="_blank"
               rel="noopener noreferrer"
+              style={{ borderColor: "#1877F2", color: "#1877F2" }}
             >
-              <span className="opt1-top">
-                <span className="social-icon" aria-hidden="true">
-                  <svg viewBox="0 0 48 48">
-                    <path
-                      fill="#1877F2"
-                      d="M25.638,48 L2.649,48 C1.186,48 0,46.814 0,45.351 L0,2.649 C0,1.186 1.186,0 2.649,0 L45.351,0 C46.814,0 48,1.186 48,2.649 L48,45.351 C48,46.814 46.814,48 45.351,48 L33.119,48 L33.119,29.412 L39.359,29.412 L40.293,22.168 L33.119,22.168 L33.119,17.543 C33.119,15.445 33.702,14.016 36.709,14.016 L40.545,14.014 L40.545,7.535 C39.882,7.447 37.605,7.25 34.956,7.25 C29.425,7.25 25.638,10.626 25.638,16.825 L25.638,22.168 L19.383,22.168 L19.383,29.412 L25.638,29.412 L25.638,48 Z"
-                    />
-                  </svg>
-                </span>
-                <span className="opt1-arr" aria-hidden="true">↗</span>
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path
+                    fill="#1877F2"
+                    d="M25.638,48 L2.649,48 C1.186,48 0,46.814 0,45.351 L0,2.649 C0,1.186 1.186,0 2.649,0 L45.351,0 C46.814,0 48,1.186 48,2.649 L48,45.351 C48,46.814 46.814,48 45.351,48 L33.119,48 L33.119,29.412 L39.359,29.412 L40.293,22.168 L33.119,22.168 L33.119,17.543 C33.119,15.445 33.702,14.016 36.709,14.016 L40.545,14.014 L40.545,7.535 C39.882,7.447 37.605,7.25 34.956,7.25 C29.425,7.25 25.638,10.626 25.638,16.825 L25.638,22.168 L19.383,22.168 L19.383,29.412 L25.638,29.412 L25.638,48 Z"
+                  />
+                </svg>
               </span>
-              <strong>Facebook</strong>
-              <small>@retrivvnf</small>
+              <span className="opt2-text">
+                <strong>Facebook</strong>
+                <small>RetriV™</small>
+              </span>
             </a>
 
             <a
-              className="opt1-card opt1-card--web"
-              href="https://www.retriv.vn/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span className="opt1-top">
-                <span className="opt1-globe" aria-hidden="true">
-                  <svg fill="none" stroke="currentColor" strokeWidth="1.7" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9" />
-                    <ellipse cx="12" cy="12" rx="4" ry="9" />
-                    <path d="M3 12H21M5 7H19M5 17H19" />
-                  </svg>
-                </span>
-                <span className="opt1-arr" aria-hidden="true">↗</span>
-              </span>
-              <strong>{t.website}</strong>
-              <small>www.retriv.vn</small>
-            </a>
-
-            <a
-              className="opt1-card opt1-card--li"
+              className="opt2-tile"
               href="https://www.linkedin.com/company/retriv/"
               target="_blank"
               rel="noopener noreferrer"
+              style={{ borderColor: "#0A66C2", color: "#0A66C2" }}
             >
-              <span className="opt1-top">
-                <span className="social-icon" aria-hidden="true">
-                  <svg viewBox="0 0 382 382">
-                    <path
-                      fill="#0A66C2"
-                      d="M347.445,0H34.555C15.471,0,0,15.471,0,34.555v312.889C0,366.529,15.471,382,34.555,382h312.889 C366.529,382,382,366.529,382,347.444V34.555C382,15.471,366.529,0,347.445,0z M118.207,329.844c0,5.554-4.502,10.056-10.056,10.056 H65.345c-5.554,0-10.056-4.502-10.056-10.056V150.403c0-5.554,4.502-10.056,10.056-10.056h42.806 c5.554,0,10.056,4.502,10.056,10.056V329.844z M86.748,123.432c-22.459,0-40.666-18.207-40.666-40.666S64.289,42.1,86.748,42.1 s40.666,18.207,40.666,40.666S109.208,123.432,86.748,123.432z M341.91,330.654c0,5.106-4.14,9.246-9.246,9.246H286.73 c-5.106,0-9.246-4.14-9.246-9.246v-84.168c0-12.556,3.683-55.021-32.813-55.021c-28.309,0-34.051,29.066-35.204,42.11v97.079 c0,5.106-4.139,9.246-9.246,9.246h-44.426c-5.106,0-9.246-4.14-9.246-9.246V149.593c0-5.106,4.14-9.246,9.246-9.246h44.426 c5.106,0,9.246,4.14,9.246,9.246v15.655c10.497-15.753,26.097-27.912,59.312-27.912c73.552,0,73.131,68.716,73.131,106.472 L341.91,330.654Z"
-                    />
-                  </svg>
-                </span>
-                <span className="opt1-arr" aria-hidden="true">↗</span>
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 382 382">
+                  <path
+                    fill="#0A66C2"
+                    d="M347.445,0H34.555C15.471,0,0,15.471,0,34.555v312.889C0,366.529,15.471,382,34.555,382h312.889 C366.529,382,382,366.529,382,347.444V34.555C382,15.471,366.529,0,347.445,0z M118.207,329.844c0,5.554-4.502,10.056-10.056,10.056 H65.345c-5.554,0-10.056-4.502-10.056-10.056V150.403c0-5.554,4.502-10.056,10.056-10.056h42.806 c5.554,0,10.056,4.502,10.056,10.056V329.844z M86.748,123.432c-22.459,0-40.666-18.207-40.666-40.666S64.289,42.1,86.748,42.1 s40.666,18.207,40.666,40.666S109.208,123.432,86.748,123.432z M341.91,330.654c0,5.106-4.14,9.246-9.246,9.246H286.73 c-5.106,0-9.246-4.14-9.246-9.246v-84.168c0-12.556,3.683-55.021-32.813-55.021c-28.309,0-34.051,29.066-35.204,42.11v97.079 c0,5.106-4.139,9.246-9.246,9.246h-44.426c-5.106,0-9.246-4.14-9.246-9.246V149.593c0-5.106,4.14-9.246,9.246-9.246h44.426 c5.106,0,9.246,4.14,9.246,9.246v15.655c10.497-15.753,26.097-27.912,59.312-27.912c73.552,0,73.131,68.716,73.131,106.472 L341.91,330.654Z"
+                  />
+                </svg>
               </span>
-              <strong>LinkedIn</strong>
-              <small>company/retriv</small>
+              <span className="opt2-text">
+                <strong>LinkedIn</strong>
+                <small>RetriV™</small>
+              </span>
             </a>
+
+            <a
+              className="opt2-tile opt2-tile--web"
+              href="https://www.retriv.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ borderColor: "#30A5D4", color: "#30A5D4" }}
+            >
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="rtWebBadge" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#3CB4E4" />
+                      <stop offset="100%" stopColor="#0D81B3" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="48" rx="3.2" fill="url(#rtWebBadge)" />
+                  <circle cx="24" cy="24" r="13.5" fill="none" stroke="#fff" strokeWidth="2.6" />
+                  <ellipse cx="24" cy="24" rx="6.2" ry="13.5" fill="none" stroke="#fff" strokeWidth="2.3" />
+                  <path d="M11 24H37" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
+                  <path d="M13.6 17.4C16.8 18.8 20.3 19.5 24 19.5C27.7 19.5 31.2 18.8 34.4 17.4" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+                  <path d="M13.6 30.6C16.8 29.2 20.3 28.5 24 28.5C27.7 28.5 31.2 29.2 34.4 30.6" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+                </svg>
+              </span>
+              <span className="opt2-text">
+                <strong>Website</strong>
+                <small>www.retriv.vn</small>
+              </span>
+            </a>
+
+            <a
+              className="opt2-tile"
+              href="mailto:retriv@vnfoods.vn"
+              style={{ borderColor: "#4e78c6", color: "#4e78c6" }}
+            >
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="rtMailBadge" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#5A86D6" />
+                      <stop offset="100%" stopColor="#3359A1" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="48" height="48" rx="3.2" fill="url(#rtMailBadge)" />
+                  <path
+                    fill="#fff"
+                    d="M11.6 13H36.4C37.6 13 38.6 13.8 38.9 14.9L24 25.1L9.1 14.9C9.4 13.8 10.4 13 11.6 13Z"
+                  />
+                  <path
+                    fill="#fff"
+                    d="M9 17.6L22.6 26.9C23.4 27.5 24.6 27.5 25.4 26.9L39 17.6V32.4C39 33.8 37.8 35 36.4 35H11.6C10.2 35 9 33.8 9 32.4V17.6Z"
+                  />
+                </svg>
+              </span>
+              <span className="opt2-text">
+                <strong>Email</strong>
+                <small>retriv@vnfoods.vn</small>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ FOLLOW CTA ============ */}
+      <section className="follow-cta follow-cta-glow">
+        <div className="wrap">
+          <div className="follow-cta-inner reveal">
+            <div className="eyebrow">{t.followEyebrow}</div>
+            <p>
+              {t.followText.split(/(\[br-m\]|\[br-d\])/).map((part, i) => {
+                if (part === "[br-m]") return <br key={i} className="mobile-br" />
+                if (part === "[br-d]") return <br key={i} className="desktop-br" />
+                return part
+              })}
+            </p>
           </div>
         </div>
       </section>
@@ -1272,17 +1301,30 @@ html{
 @media(min-width:960px){ .retriv-page .logo img{height:64px;} }
 
 .retriv-page .langtoggle{
-  display:flex; align-items:center; background:var(--rt-white); border:1px solid var(--rt-border);
-  border-radius:999px; padding:3px; flex:0 0 auto;
+  position:relative; display:grid; grid-template-columns:1fr 1fr; align-items:center;
+  background:var(--rt-white); border:1px solid var(--rt-border);
+  border-radius:999px; padding:3px; flex:0 0 auto; isolation:isolate;
+}
+.retriv-page .langtoggle-thumb{
+  position:absolute; top:3px; left:3px; bottom:3px; width:calc(50% - 3px);
+  border-radius:999px; background:var(--rt-blue); z-index:0; pointer-events:none;
+  box-shadow:0 2px 8px rgba(48,165,212,.32);
+  transform:translateX(0);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+}
+.retriv-page .langtoggle[data-lang="en"] .langtoggle-thumb{
+  transform:translateX(100%);
 }
 .retriv-page .langtoggle button{
+  position:relative; z-index:1;
   border:none; background:transparent; color:var(--rt-text-soft); font-weight:700; font-size:11px;
-  padding:6px 10px; min-height:30px; border-radius:999px; cursor:pointer; transition:all .2s ease;
+  padding:6px 12px; min-height:30px; min-width:42px; border-radius:999px; cursor:pointer;
+  transition:color .24s ease;
 }
-.retriv-page .langtoggle button.active{background:var(--rt-blue); color:var(--rt-white);}
+.retriv-page .langtoggle button.active{background:transparent; color:var(--rt-white);}
 @media(min-width:640px){
   .retriv-page nav{padding:12px var(--rt-gutter); gap:16px;}
-  .retriv-page .langtoggle button{font-size:13px; padding:8px 14px; min-height:36px;}
+  .retriv-page .langtoggle button{font-size:13px; padding:8px 16px; min-height:36px; min-width:52px;}
 }
 @media(min-width:960px){
   .retriv-page nav{padding:14px var(--rt-gutter); gap:24px;}
@@ -1325,16 +1367,96 @@ html{
 .retriv-page .hero-ctas{display:flex; flex-direction:column; gap:14px;}
 @media(min-width:480px){ .retriv-page .hero-ctas{flex-direction:row; flex-wrap:wrap;} }
 
-.retriv-page .hero-media{width:100%;}
+.retriv-page .hero-media{display:flex; flex-direction:column; gap:14px; width:100%;}
 .retriv-page .hero-video{
   position:relative; border-radius:var(--rt-radius-card); overflow:hidden; width:100%;
-  background:#000;
-  border:1px solid rgba(255,255,255,.25);
+  background:#ffffff;
+  border:1px solid rgba(255,255,255,.35);
   display:flex; align-items:center; justify-content:center;
   box-shadow:0 20px 50px rgba(12,48,88,.28);
 }
 .retriv-page .hero-video .hero-video-embed{
-  width:100%; height:auto; aspect-ratio:16/9; display:block; border:0; background:#000;
+  width:100%; height:auto; aspect-ratio:16/9; display:block; border:0; background:#ffffff;
+}
+.retriv-page .hero-video-loader{
+  position:absolute; inset:0; z-index:3;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at center, #ffffff 42%, #eef7fc 100%);
+  opacity:1; visibility:visible;
+  transition:opacity .35s ease, visibility .35s ease;
+}
+.retriv-page .hero-video-loader.is-hidden{
+  opacity:0; visibility:hidden; pointer-events:none;
+}
+.retriv-page .hero-video-loader-ring{
+  position:relative;
+  width:clamp(132px, 22vw, 192px);
+  height:clamp(132px, 22vw, 192px);
+  display:grid;
+  place-items:center;
+}
+.retriv-page .hero-video-spinner{
+  position:absolute; inset:0;
+  border-radius:50%;
+  border:4px solid rgba(48,165,212,.16);
+  border-top-color:var(--rt-blue);
+  border-right-color:rgba(48,165,212,.5);
+  animation:rt-video-spin .85s linear infinite;
+}
+.retriv-page .hero-video-loader-disc{
+  width:calc(100% - 20px);
+  height:calc(100% - 20px);
+  border-radius:50%;
+  background:linear-gradient(145deg, #134a78 0%, #0d365c 100%);
+  display:flex; align-items:center; justify-content:center;
+  padding:14%;
+  box-shadow:0 8px 22px rgba(13,54,92,.22);
+}
+.retriv-page .hero-video-loader-logo{
+  width:100%; height:100%; object-fit:contain;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.18));
+}
+@keyframes rt-video-spin{
+  to{transform:rotate(360deg);}
+}
+.retriv-page .hero-subtabs-wrap{
+  display:flex; flex-direction:column; gap:10px; width:100%;
+}
+.retriv-page .hero-subtabs-label{
+  color:var(--rt-white); font-size:14px; font-weight:600; letter-spacing:.01em; line-height:1.3;
+  text-align:left;
+}
+.retriv-page .hero-subtabs{
+  display:flex; flex-wrap:nowrap; gap:8px; justify-content:space-between; width:100%;
+}
+.retriv-page .hero-subtab{
+  position:relative; z-index:2;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:7px 10px;
+  background:transparent;
+  border:1.5px solid rgba(255,255,255,.55);
+  border-radius:999px; cursor:pointer;
+  color:var(--rt-white);
+  font-size:15px; font-weight:600; letter-spacing:.02em; line-height:1.2;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+  flex:1 1 0; min-width:0;
+}
+.retriv-page .hero-subtab:hover{
+  background:rgba(255,255,255,.15);
+  border-color:rgba(255,255,255,.9);
+}
+.retriv-page .hero-subtab.active{
+  z-index:3;
+  background:var(--rt-white);
+  color:var(--rt-blue);
+  border-color:var(--rt-white);
+}
+@media(max-width:639px){
+  .retriv-page .hero-subtabs{
+    display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; justify-content:center;
+  }
+  .retriv-page .hero-subtab{width:100%; padding-left:8px; padding-right:8px;}
 }
 
 @media(min-width:640px){
@@ -1372,173 +1494,224 @@ html{
 }
 .retriv-page .loop-card img{width:100%; height:auto; max-height:390px; object-fit:contain; margin:0 auto;}
 
-/* ===== APPLICATIONS SECTION ===== */
+/* ===== APPLICATIONS SECTION (V14.1 sliding 3-card expandable rail) ===== */
 .retriv-page .section-apps{
-  padding:56px 0; background:var(--rt-light);
+  padding:40px 0 56px; background:var(--rt-light);
   border-top:1px solid var(--rt-border); border-bottom:1px solid var(--rt-border);
 }
+.retriv-page .section-apps .section-head{margin:0 auto 40px; text-align:center;}
 @media(min-width:720px){
-  .retriv-page .section-apps{padding:72px 0;}
-  .retriv-page .section-apps .section-head{margin-bottom:36px;}
+  .retriv-page .section-apps{padding:56px 0 76px;}
+  .retriv-page .section-apps .section-head{margin-bottom:44px;}
 }
 
-.retriv-page .apps-split{
-  display:grid; grid-template-columns:1fr; gap:28px;
-}
-.retriv-page .stream-panel h3,
-.retriv-page .industry-panel h3{
-  font-size:clamp(18px,2.2vw,22px); color:var(--rt-blue); margin-bottom:16px; font-weight:700;
-}
-.retriv-page .stream-pills{
-  display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;
-}
-@media(min-width:640px){ .retriv-page .stream-pills{gap:16px;} }
-
-.retriv-page .stream-pill{
-  display:flex; align-items:center; justify-content:center; gap:10px;
-  min-height:60px; padding:11px 12px;
-  border-radius:var(--rt-radius-card); border:1.5px solid var(--rt-border);
-  background:var(--rt-white); color:var(--rt-navy); text-align:left;
-  box-shadow:var(--rt-shadow-sm);
-  transition:transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
-  --stream-accent:#30A5D4; --stream-tint:#E9F7FC; --stream-ink:#087DAD;
-}
-.retriv-page .stream-pill--mix{--stream-accent:#59B943; --stream-tint:#EDF9ED; --stream-ink:#2E7D32;}
-.retriv-page .stream-pill--lipid{--stream-accent:#DDA637; --stream-tint:#FFF8E1; --stream-ink:#9E7318;}
-.retriv-page .stream-pill:hover{
-  border-color:var(--stream-accent); background:var(--stream-tint);
-  transform:translateY(-2px); box-shadow:var(--rt-shadow-md);
-}
-.retriv-page .stream-pill.active{
-  background:var(--stream-tint); border-color:var(--stream-accent); color:var(--stream-ink);
-  box-shadow:inset 0 0 0 1px var(--stream-accent), var(--rt-shadow-md);
-}
-.retriv-page .stream-icon{
-  width:42px; height:42px; flex:0 0 42px; border-radius:10px;
-  background:var(--stream-tint);
-  border:1px solid rgba(255,255,255,.8);
-  display:flex; align-items:center; justify-content:center;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 3px 8px rgba(20,55,95,.07);
-  transition:background .22s ease, transform .22s ease, box-shadow .22s ease;
-}
-.retriv-page .stream-icon svg{width:30px; height:30px;}
-.retriv-page .stream-pill:hover .stream-icon{
-  transform:scale(1.06);
-}
-.retriv-page .stream-pill.active .stream-icon{
-  background:var(--rt-white);
-  box-shadow:0 6px 14px rgba(20,55,95,.12);
-  transform:scale(1.06);
-}
-.retriv-page .stream-copy{display:flex; flex-direction:column; gap:2px; min-width:0;}
-.retriv-page .stream-label{font-size:15px; font-weight:700; line-height:1.2;}
-.retriv-page .stream-sub{
-  display:none; font-size:12.5px; font-weight:500; line-height:1.35; color:var(--rt-text-soft);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.retriv-page .stream-chev{
-  display:none; margin-left:auto; font-size:20px; font-weight:700; line-height:1;
-  color:var(--rt-border); transition:transform .2s ease, color .2s ease;
-}
-.retriv-page .stream-pill:hover .stream-chev,
-.retriv-page .stream-pill.active .stream-chev{color:var(--stream-ink); transform:translateX(2px);}
-
-@media(max-width:560px){
-  .retriv-page .stream-pill{flex-direction:column; text-align:center; gap:6px; padding:10px 6px; min-height:72px;}
-  .retriv-page .stream-label{font-size:13px;}
-}
-
-.retriv-page .industry-panel{margin-top:0;}
-.retriv-page .industry-card{
-  background:var(--rt-white);
-  border:1.5px solid var(--rt-border);
-  border-radius:var(--rt-radius-card);
-  padding:16px;
-  box-shadow:var(--rt-shadow-sm);
-}
-@media(min-width:900px){
-  .retriv-page .apps-split{
-    grid-template-columns:3fr 7fr; gap:28px; align-items:start;
-  }
-  .retriv-page .stream-panel{
-    display:flex; flex-direction:column;
-  }
-  .retriv-page .stream-pills{
-    display:flex; flex-direction:column; gap:12px;
-  }
-  .retriv-page .stream-pill{
-    justify-content:flex-start; padding:15px 18px; gap:14px; min-height:78px;
-  }
-  .retriv-page .stream-icon{width:48px; height:48px; flex-basis:48px;}
-  .retriv-page .stream-icon svg{width:34px; height:34px;}
-  .retriv-page .stream-label{font-size:16.5px;}
-  .retriv-page .stream-sub{display:block;}
-  .retriv-page .stream-chev{display:inline-block;}
-  .retriv-page .industry-card{padding:20px;}
-}
-.retriv-page .industry-tab-wrap{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
-.retriv-page .industry-tabs{display:grid; gap:10px; flex:1; min-width:0;}
-.retriv-page .industry-tab{
-  display:flex; align-items:center; justify-content:center; text-align:center;
-  min-height:48px; padding:10px 12px;
-  border-radius:var(--rt-radius-card); border:1.5px solid var(--rt-border);
-  background:var(--rt-white); color:var(--rt-navy);
-  font-size:14.5px; font-weight:700; line-height:1.25;
-  box-shadow:var(--rt-shadow-sm);
-  transition:background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
-}
-.retriv-page .industry-tab:hover:not(.active){border-color:var(--rt-blue); background:#E9F7FC;}
-.retriv-page .industry-tab.active{background:var(--rt-blue); border-color:var(--rt-blue); color:var(--rt-white); box-shadow:var(--rt-shadow-md);}
-@media(max-width:560px){
-  .retriv-page .industry-tab{font-size:12.5px; padding:8px 6px; min-height:44px;}
-}
-
-.retriv-page .round-control{
-  display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
-  border:1.5px solid var(--rt-border); background:var(--rt-white); color:var(--rt-navy);
-  font-weight:700; font-size:22px; flex:0 0 auto; line-height:1;
-  transition:background .2s ease, border-color .2s ease, transform .2s ease;
-}
-.retriv-page .round-control:hover{background:#E9F7FC; border-color:var(--rt-blue); transform:translateY(-1px);}
-
-.retriv-page .industry-frame{
-  position:relative; overflow:hidden; border-radius:var(--rt-radius-card);
-  aspect-ratio:16/9; max-height:430px; width:100%; background:#D5E8EF; box-shadow:var(--rt-shadow-lg);
+.retriv-page .app-expand{
+  --app-gap:13px;
+  display:flex; width:100%;
+  height:clamp(280px, 37vw, 510px);
+  overflow:hidden; align-items:stretch; isolation:isolate;
   touch-action:pan-y;
 }
-.retriv-page .industry-frame img{width:100%; height:100%; object-fit:cover; object-position:center;}
-.retriv-page .industry-frame::after{
-  content:''; position:absolute; inset:0;
-  background:linear-gradient(180deg, rgba(16,42,77,0) 48%, rgba(12,41,73,.18) 65%, rgba(14,45,80,.88) 100%);
+.retriv-page .app-image-card{
+  position:relative; display:block; flex:1 1 0; min-width:0;
+  margin-right:var(--app-gap);
+  overflow:hidden; padding:0; border:0;
+  border-radius:var(--rt-radius-card);
+  cursor:pointer; isolation:isolate; background:var(--rt-navy);
+  opacity:1;
+  transition:
+    flex-grow .48s cubic-bezier(.22,.61,.36,1),
+    margin-right .48s cubic-bezier(.22,.61,.36,1),
+    opacity .32s ease;
+  will-change:flex-grow, opacity;
+  text-align:left; color:var(--rt-white);
+}
+.retriv-page .app-expand[data-no-transition="true"] .app-image-card,
+.retriv-page .app-expand[data-no-transition="true"] .app-image-card::after,
+.retriv-page .app-expand[data-no-transition="true"] .app-image-card .app-image-label{
+  transition:none !important;
+}
+.retriv-page .app-image-card.is-last-visible{margin-right:0;}
+.retriv-page .app-image-card.is-hidden{
+  flex-grow:0;
+  flex-basis:0;
+  min-width:0;
+  margin-right:0;
+  opacity:0;
   pointer-events:none;
 }
-.retriv-page .industry-caption{
-  position:absolute; z-index:1; left:24px; bottom:20px; color:var(--rt-white); max-width:60%;
+.retriv-page .app-image-card.expanded{flex-grow:3.25;}
+.retriv-page .app-image-card img{
+  display:block; width:100%; height:100%;
+  position:absolute; inset:0; object-fit:cover; object-position:center;
 }
-.retriv-page .industry-caption strong{
-  display:block; font-size:clamp(18px,2.8vw,28px); line-height:1.2; font-weight:700;
+.retriv-page .app-image-card::after{
+  content:''; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(180deg, rgba(12,40,84,.82) 0%, rgba(18,40,72,.26) 36%, rgba(6,27,45,.18) 100%);
+  transition:background .32s ease;
 }
-.retriv-page .overlay-btn{
-  position:absolute; z-index:2; right:20px; bottom:20px;
-  border:1.5px solid rgba(255,255,255,.85); background:rgba(20,55,95,.35);
-  color:var(--rt-white); border-radius:999px; padding:9px 18px;
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:13.5px; font-weight:700; line-height:1.2; white-space:nowrap;
-  backdrop-filter:blur(4px);
-  transition:background .2s ease, transform .2s ease;
+.retriv-page .app-image-card.expanded::after{
+  background:linear-gradient(180deg, rgba(11,40,77,.80) 0%, rgba(16,44,76,.18) 32%, transparent 62%);
 }
-.retriv-page .overlay-btn:hover{background:rgba(255,255,255,.22); transform:translateY(-1px);}
-@media(max-width:560px){
-  .retriv-page .industry-caption{left:14px; bottom:14px;}
-  .retriv-page .overlay-btn{right:12px; bottom:12px; padding:7px 13px; font-size:12px;}
+.retriv-page .app-image-card .app-image-label{
+  position:absolute; z-index:2; top:20px; left:20px;
+  width:calc(100% - 34px);
+  white-space:normal; word-break:normal;
+  font-size:clamp(20px, 2.5vw, 30px); font-weight:750;
+  line-height:1.18; letter-spacing:-.3px; color:var(--rt-white);
+  text-shadow:0 1px 6px rgba(0,0,0,.55);
+  transform-origin:top left;
+  transform:scale(.66) translateZ(0);
+  opacity:.92;
+  transition:transform .48s cubic-bezier(.22,.61,.36,1), opacity .28s ease;
+  will-change:transform, opacity;
+  pointer-events:none;
+}
+.retriv-page .app-image-card.expanded .app-image-label{
+  transform:scale(1) translateZ(0);
+  opacity:1;
+}
+.retriv-page .app-image-card.is-hidden .app-image-label{
+  transform:scale(.6) translateZ(0);
+  opacity:0;
+  transition-duration:.18s;
+}
+.retriv-page .app-image-card:focus-visible{
+  outline:3px solid var(--rt-blue); outline-offset:-3px;
 }
 
-.retriv-page .carousel-dots{display:flex; justify-content:center; gap:8px; padding-top:16px;}
-.retriv-page .carousel-dots button{
-  border:0; background:#C5DCE9; width:8px; height:8px; border-radius:999px;
+.retriv-page .app-expand-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+  padding:0 78px;
+}
+.retriv-page .app-side-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:4;
+  width:54px;
+  height:54px;
+  padding:0;
+  border:1.5px solid #d5e7f0;
+  border-radius:50%;
+  background:var(--rt-white);
+  color:var(--rt-navy);
+  box-shadow:0 6px 18px rgba(24,62,102,.10);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:color .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .18s ease;
+}
+.retriv-page .app-side-btn.prev{left:0;}
+.retriv-page .app-side-btn.next{right:0;}
+.retriv-page .app-side-btn svg{
+  width:18px;
+  height:32px;
+  display:block;
+  transition:transform .24s cubic-bezier(.22,.61,.36,1);
+}
+.retriv-page .app-side-btn.prev svg{margin-right:2px;}
+.retriv-page .app-side-btn.next svg{margin-left:2px;}
+.retriv-page .app-side-btn:hover{
+  color:var(--rt-blue);
+  background:#f0f9fd;
+  border-color:var(--rt-blue);
+  box-shadow:0 8px 22px rgba(48,165,212,.22);
+}
+.retriv-page .app-side-btn.prev:hover svg{transform:translateX(-2px);}
+.retriv-page .app-side-btn.next:hover svg{transform:translateX(2px);}
+.retriv-page .app-side-btn:active{
+  color:var(--rt-white);
+  background:var(--rt-blue);
+  border-color:var(--rt-blue);
+  transform:translateY(-50%) scale(.92);
+}
+.retriv-page .app-side-btn.prev:active svg{transform:translateX(-3px);}
+.retriv-page .app-side-btn.next:active svg{transform:translateX(3px);}
+.retriv-page .app-side-btn:focus-visible{
+  outline:2px solid var(--rt-blue);
+  outline-offset:2px;
+}
+
+.retriv-page .app-navigation{
+  display:flex; justify-content:center; align-items:center;
+  gap:14px; padding-top:18px;
+}
+.retriv-page .app-nav-btn{
+  display:none;
+  width:34px; height:34px; padding:0;
+  border-radius:50%;
+  border:1px solid #d2e5ec;
+  background:var(--rt-white);
+  color:var(--rt-navy);
+  place-items:center;
+  cursor:pointer;
+  transition:color .2s ease, background .2s ease, border-color .2s ease, transform .16s ease;
+}
+.retriv-page .app-nav-btn svg{width:17px; height:17px; display:block;}
+.retriv-page .app-nav-btn:hover{
+  background:#e7f5fb; border-color:var(--rt-blue); color:var(--rt-blue);
+}
+.retriv-page .app-nav-btn:active{
+  background:var(--rt-blue); border-color:var(--rt-blue); color:var(--rt-white);
+  transform:scale(.92);
+}
+.retriv-page .app-navigation .carousel-dots{
+  padding:0; display:flex; align-items:center; gap:8px;
+}
+.retriv-page .app-navigation .carousel-dots button{
+  border:0; background:#d2e6ef; width:8px; height:8px; border-radius:999px;
   transition:width .22s ease, background .22s ease;
 }
-.retriv-page .carousel-dots button.active{background:var(--rt-blue); width:26px;}
+.retriv-page .app-navigation .carousel-dots button.active{
+  background:var(--rt-blue); width:26px;
+}
+
+@media(min-width:701px) and (max-width:1023px){
+  .retriv-page .app-expand-wrap{padding:0 58px;}
+  .retriv-page .app-side-btn{width:44px; height:44px;}
+  .retriv-page .app-side-btn svg{width:15px; height:26px;}
+}
+
+@media(max-width:700px){
+  .retriv-page .section-apps .section-head{margin-bottom:32px;}
+  .retriv-page .app-expand-wrap{padding:0;}
+  .retriv-page .app-side-btn{display:none;}
+  .retriv-page .app-nav-btn{display:grid;}
+  .retriv-page .app-expand{
+    --app-gap:10px;
+    height:268px;
+    overflow:hidden;
+  }
+  .retriv-page .app-image-card{
+    flex:1 1 0; min-width:0; border-radius:var(--rt-radius-card);
+  }
+  .retriv-page .app-image-card.is-hidden{
+    flex-grow:0; flex-basis:0; margin-right:0; opacity:0;
+  }
+  .retriv-page .app-image-card.expanded{flex-grow:2.8;}
+  .retriv-page .app-image-card .app-image-label{
+    top:14px; left:12px; width:138%;
+    font-size:21px; line-height:1.18; letter-spacing:-.2px;
+    transform:scale(.62) translateZ(0);
+  }
+  .retriv-page .app-image-card.expanded .app-image-label{
+    width:calc(100% - 24px);
+    transform:scale(1) translateZ(0);
+  }
+  .retriv-page .app-navigation{padding-top:14px; gap:12px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .retriv-page .app-image-card,
+  .retriv-page .app-image-card::after,
+  .retriv-page .app-image-card .app-image-label,
+  .retriv-page .app-side-btn,
+  .retriv-page .app-side-btn svg,
+  .retriv-page .app-nav-btn{transition:none;}
+}
 
 /* ===== VISION, TEAM & AWARDS ===== */
 .retriv-page .section-vision{
@@ -1555,169 +1728,241 @@ html{
 }
 .retriv-page .team-card[data-dragging="true"]{cursor:grabbing;}
 .retriv-page .team-card img{width:100%; height:100%; object-fit:cover; pointer-events:none;}
+.retriv-page .team-arrow{
+  position:absolute; z-index:2; top:50%; transform:translateY(-50%);
+  width:40px; height:40px; border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);
+  background:rgba(15,52,86,.45); backdrop-filter:blur(4px);
+  color:var(--rt-white); font-size:24px; line-height:1;
+  display:grid; place-items:center;
+  transition:background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.retriv-page .team-arrow.prev{left:12px;}
+.retriv-page .team-arrow.next{right:12px;}
+.retriv-page .team-arrow:hover{
+  background:var(--rt-blue); border-color:var(--rt-blue);
+  transform:translateY(-50%) scale(1.06);
+}
 
 .retriv-page .award-band{
-  margin-top:44px; border-top:1px solid #CEE4EC; padding-top:36px;
+  margin-top:44px; border-top:1px solid #CEE4EC; padding-top:40px;
 }
 .retriv-page .award-grid{
-  display:grid; grid-template-columns:1fr; gap:20px;
+  display:grid; grid-template-columns:1fr; gap:36px; align-items:start;
 }
-@media(min-width:720px){ .retriv-page .award-grid{grid-template-columns:1fr 1fr; gap:24px;} }
+@media(min-width:720px){
+  .retriv-page .award-grid{grid-template-columns:1fr 1fr; gap:32px;}
+}
 .retriv-page .award-item{
   position:relative; overflow:visible; cursor:default;
-  display:flex; align-items:center; justify-content:center; text-align:center;
-  gap:8px; padding:22px 14px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  gap:14px; padding:12px 12px 16px;
   background:transparent; border:none; box-shadow:none;
   transition:transform .35s cubic-bezier(.22,1,.36,1);
 }
-.retriv-page .award-item::before{
-  content:''; position:absolute; inset:-14px; z-index:0; pointer-events:none;
+.retriv-page .award-item:hover{transform:translateY(-4px);}
+
+.retriv-page .award-crest{
+  position:relative;
+  width:clamp(228px, 64vw, 272px);
+  aspect-ratio:498 / 319;
+  display:flex; align-items:center; justify-content:center;
+}
+@media(min-width:720px){
+  .retriv-page .award-crest{width:clamp(256px, 26vw, 310px);}
+}
+.retriv-page .award-crest::before{
+  content:''; position:absolute; inset:-18px; z-index:0; pointer-events:none;
   border-radius:50%;
-  background:radial-gradient(ellipse at 50% 48%, rgba(255,233,138,.48) 0%, rgba(246,209,101,.18) 38%, rgba(246,209,101,0) 70%);
-  opacity:0; transform:scale(.72);
-  transition:opacity .4s ease, transform .45s cubic-bezier(.22,1,.36,1);
+  background:radial-gradient(ellipse at 50% 48%, rgba(255,233,138,.44) 0%, rgba(246,209,101,.16) 40%, rgba(246,209,101,0) 72%);
+  opacity:0; transform:scale(.76);
+  transition:opacity .42s ease, transform .45s cubic-bezier(.22,1,.36,1);
 }
-.retriv-page .award-item > *{position:relative; z-index:1;}
-.retriv-page .award-item:hover{
-  transform:translateY(-4px);
-}
-.retriv-page .award-item:hover::before{
-  opacity:1; transform:scale(1.12);
-}
-.retriv-page .laurel{
-  width:56px; flex:0 0 56px;
-  filter:drop-shadow(0 4px 10px rgba(212,151,34,.32));
+.retriv-page .award-item:hover .award-crest::before{opacity:1; transform:scale(1.1);}
+
+.retriv-page .award-wreath{
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(196,138,24,.26));
   transition:transform .42s cubic-bezier(.22,1,.36,1), filter .35s ease;
 }
-@media(min-width:640px){ .retriv-page .laurel{width:72px; flex-basis:72px;} }
-.retriv-page .laurel.right{transform:scaleX(-1);}
-.retriv-page .award-item:hover .laurel:not(.right){
-  transform:translateX(-6px) rotate(-4deg) scale(1.09);
-  filter:drop-shadow(0 0 14px rgba(246,209,101,.8)) brightness(1.12);
+.retriv-page .award-wreath img{width:100%; height:100%; object-fit:contain; display:block;}
+.retriv-page .award-wreath::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg, transparent 26%, rgba(255,248,200,.56) 47%, rgba(255,232,140,.30) 53%, transparent 74%);
+  background-size:240% 100%;
+  -webkit-mask:url('${ASSET_BASE}/awards/laurel-wreath-open.png') center/contain no-repeat;
+  mask:url('${ASSET_BASE}/awards/laurel-wreath-open.png') center/contain no-repeat;
+  animation:rt-asset-shine 4.2s linear infinite;
 }
-.retriv-page .award-item:hover .laurel.right{
-  transform:scaleX(-1) translateX(-6px) rotate(-4deg) scale(1.09);
-  filter:drop-shadow(0 0 14px rgba(246,209,101,.8)) brightness(1.12);
+.retriv-page .award-item:hover .award-wreath{
+  transform:scale(1.055);
+  filter:drop-shadow(0 0 16px rgba(246,209,101,.72)) brightness(1.07);
 }
-.retriv-page .laurel svg{width:100%; height:auto; overflow:visible;}
-.retriv-page .award-copy{
-  flex:0 1 260px; padding:0 4px;
-  transition:transform .38s cubic-bezier(.22,1,.36,1);
+.retriv-page .award-item:hover .award-wreath::after{animation-duration:1.8s;}
+
+.retriv-page .award-crest-inner{
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; width:56%; margin-top:2%;
 }
-.retriv-page .award-item:hover .award-copy{transform:scale(1.04);}
-.retriv-page .award-copy .cup{
-  display:flex; justify-content:center; margin-bottom:2px;
-  filter:drop-shadow(0 4px 10px rgba(212,151,34,.34));
+.retriv-page .award-medal{
+  position:relative;
+  width:clamp(42px, 12vw, 52px);
+  aspect-ratio:400 / 540;
+  filter:drop-shadow(0 5px 12px rgba(182,126,18,.32));
   transition:transform .4s cubic-bezier(.22,1,.36,1), filter .35s ease;
 }
-.retriv-page .award-item:hover .award-copy .cup{
-  transform:translateY(-4px) scale(1.12);
-  filter:drop-shadow(0 0 16px rgba(252,216,96,.95)) brightness(1.14);
+@media(min-width:720px){
+  .retriv-page .award-medal{width:clamp(46px, 4.6vw, 56px);}
 }
-.retriv-page .award-copy .cup svg{width:52px; height:52px;}
-.retriv-page .award-copy strong{
-  display:inline-block; font-size:25px; line-height:1.16; font-weight:800;
-  letter-spacing:.01em;
+.retriv-page .award-medal img{width:100%; height:100%; object-fit:contain; display:block;}
+.retriv-page .award-medal::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg, transparent 26%, rgba(255,248,200,.45) 47%, rgba(255,232,140,.22) 53%, transparent 74%);
+  background-size:240% 100%;
+  -webkit-mask:url('${ASSET_BASE}/awards/medal-1.png') center/contain no-repeat;
+  mask:url('${ASSET_BASE}/awards/medal-1.png') center/contain no-repeat;
+  animation:rt-asset-shine 4.2s linear infinite;
+}
+.retriv-page .award-item:hover .award-medal{
+  transform:translateY(-3px) scale(1.07);
+  filter:drop-shadow(0 0 18px rgba(252,216,96,.82)) brightness(1.06);
+}
+.retriv-page .award-item:hover .award-medal::after{animation-duration:1.8s;}
+
+.retriv-page .award-prize{
+  display:inline-block;
+  margin-bottom:0;
+  font-size:clamp(18px, 4.8vw, 22px);
+  line-height:1.15; font-weight:800; letter-spacing:.01em;
   background:linear-gradient(110deg, #8F5B0D 0%, #D99B20 24%, #FFF1A6 46%, #C7891A 68%, #8A560B 100%);
   background-size:220% auto;
   -webkit-background-clip:text; background-clip:text;
   color:transparent;
   animation:rt-gold-shimmer 4.2s linear infinite;
 }
-.retriv-page .award-item:hover .award-copy strong{
+@media(min-width:720px){
+  .retriv-page .award-prize{font-size:clamp(20px, 2vw, 24px);}
+}
+.retriv-page .award-item:hover .award-prize{
   animation-duration:1.8s;
   filter:drop-shadow(0 0 12px rgba(252,216,96,.65));
 }
-.retriv-page .award-copy h4{
-  font-size:17.5px; margin:5px 0 4px; color:var(--rt-blue); font-weight:800;
+
+.retriv-page .award-meta{
+  max-width:380px;
 }
-.retriv-page .award-scope{font-size:13px; line-height:1.45; color:var(--rt-text-soft);}
+.retriv-page .award-meta h4{
+  font-size:clamp(19px, 4.6vw, 23px); margin:0 0 6px; color:var(--rt-blue); font-weight:800; line-height:1.25;
+}
+@media(min-width:720px){
+  .retriv-page .award-meta h4{font-size:clamp(20px, 2.1vw, 24px);}
+}
+.retriv-page .award-scope{font-size:14.5px; line-height:1.5; color:var(--rt-text-soft);}
 .retriv-page .award-scope-prefix,
 .retriv-page .award-scope-name{display:block;}
 .retriv-page .award-scope-piece{white-space:nowrap;}
-.retriv-page .rt-sparkle{transform-box:fill-box; transform-origin:center; animation:rt-twinkle 2.6s ease-in-out infinite;}
-.retriv-page .rt-sparkle--2{animation-delay:.9s;}
-.retriv-page .rt-sparkle--3{animation-delay:1.7s;}
-.retriv-page .award-item:hover .rt-sparkle{animation-duration:1.2s;}
+
 @keyframes rt-gold-shimmer{
   0%{background-position:200% center;}
   100%{background-position:-20% center;}
 }
-@keyframes rt-twinkle{
-  0%, 100%{opacity:.35; transform:scale(.75);}
-  50%{opacity:1; transform:scale(1.18);}
+@keyframes rt-asset-shine{
+  0%{background-position:220% 0;}
+  100%{background-position:-40% 0;}
+}
+@media (prefers-reduced-motion: reduce){
+  .retriv-page .award-wreath::after,
+  .retriv-page .award-medal::after,
+  .retriv-page .award-prize{animation:none;}
 }
 
 /* ===== CONNECT SECTION ===== */
 .retriv-page .section-connect{padding:68px 0; background:var(--rt-white); text-align:center;}
 @media(min-width:720px){ .retriv-page .section-connect{padding:88px 0;} }
-.retriv-page .section-connect h2{font-size:clamp(24px,3.8vw,40px); margin-bottom:12px;}
+.retriv-page .section-connect h2{font-size:clamp(24px,3.8vw,40px); margin-bottom:clamp(28px,4vw,44px);}
 .retriv-page .connect-lead{font-size:17.5px; color:var(--rt-text-soft); margin-bottom:32px;}
-.retriv-page .social-icon{width:42px; height:42px; flex:0 0 auto; border-radius:8px; overflow:hidden;}
-.retriv-page .social-icon svg{width:100%; height:100%;}
 .retriv-page .connect-head{max-width:680px; margin:0 auto;}
 
-.retriv-page .connect-opt1{
-  display:grid; grid-template-columns:1fr; gap:12px;
-  max-width:960px; margin:0 auto; text-align:left;
+.retriv-page .connect-opt2{
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;
+  max-width:540px; margin:0 auto;
 }
-.retriv-page .opt1-card{
-  position:relative; overflow:hidden;
-  display:flex; flex-direction:column; padding:20px 18px;
-  border-radius:var(--rt-radius-card);
-  border:1.5px solid var(--rt-border); background:var(--rt-white);
+.retriv-page .opt2-tile{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  height:142px; padding:16px 10px;
+  border:2px solid; border-radius:14px; background:var(--rt-white);
   box-shadow:var(--rt-shadow-sm);
-  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  transition:transform .22s ease, box-shadow .22s ease;
 }
-.retriv-page .opt1-card::before{
-  content:''; position:absolute; left:0; right:0; top:0; height:4px;
-  background:var(--rt-blue);
-}
-.retriv-page .opt1-card--fb::before{background:#1877F2;}
-.retriv-page .opt1-card--li::before{background:#0A66C2;}
-.retriv-page .opt1-card:hover{
-  transform:translateY(-4px); box-shadow:var(--rt-shadow-md); border-color:var(--rt-blue);
-}
-.retriv-page .opt1-top{
-  display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;
-}
-.retriv-page .opt1-arr{
-  font-size:20px; font-weight:700; color:var(--rt-blue);
-  transition:transform .2s ease;
-}
-.retriv-page .opt1-card:hover .opt1-arr{transform:translate(2px, -2px);}
-.retriv-page .opt1-card strong{font-size:17px; font-weight:800; color:var(--rt-blue); line-height:1.25;}
-.retriv-page .opt1-card small{font-size:13.5px; color:var(--rt-text-soft); margin-top:4px; overflow-wrap:anywhere;}
+.retriv-page .opt2-icon{width:44px; height:44px; flex:0 0 44px; display:flex; align-items:center; justify-content:center;}
+.retriv-page .opt2-icon svg{width:100%; height:100%; display:block;}
+.retriv-page .opt2-tile strong{display:block; font-size:15px; font-weight:800; line-height:1.2;}
+.retriv-page .opt2-tile small{display:block; font-size:12.5px; color:var(--rt-text-soft); margin-top:2px; overflow-wrap:anywhere;}
 
-.retriv-page .opt1-card--web{
-  order:-1;
-  background:linear-gradient(135deg, var(--rt-blue) 0%, var(--rt-blue-dark) 100%);
-  border-color:transparent; color:var(--rt-white);
-  box-shadow:0 14px 32px rgba(48,165,212,.28);
+@media(min-width:560px){
+  .retriv-page .connect-opt2{gap:16px; max-width:580px;}
+  .retriv-page .opt2-tile{height:156px; padding:18px 12px;}
+  .retriv-page .opt2-icon{width:48px; height:48px; flex-basis:48px;}
+  .retriv-page .opt2-tile strong{font-size:15.5px;}
 }
-.retriv-page .opt1-card--web::before{display:none;}
-.retriv-page .opt1-card--web:hover{border-color:transparent; filter:brightness(1.04);}
-.retriv-page .opt1-globe{
-  width:42px; height:42px; border-radius:8px;
-  background:rgba(255,255,255,.18); color:var(--rt-white);
-  display:flex; align-items:center; justify-content:center;
+@media(min-width:760px){
+  .retriv-page .connect-opt2{grid-template-columns:repeat(4, 1fr); gap:20px; max-width:900px;}
+  .retriv-page .opt2-tile{height:164px;}
+  .retriv-page .opt2-tile:hover{
+    animation:rt-node-pop .5s cubic-bezier(.34,1.56,.64,1) forwards;
+    box-shadow:var(--rt-shadow-md);
+  }
 }
-.retriv-page .opt1-globe svg{width:24px; height:24px;}
-.retriv-page .opt1-card--web strong,
-.retriv-page .opt1-card--web .opt1-arr{color:var(--rt-white);}
-.retriv-page .opt1-card--web small{color:#DCF3FC;}
+@keyframes rt-node-pop{
+  0%{transform:scale(1) translateY(0);}
+  45%{transform:scale(1.1) translateY(-7px);}
+  70%{transform:scale(.97) translateY(-2px);}
+  100%{transform:scale(1.04) translateY(-4px);}
+}
 
-@media(min-width:600px) and (max-width:899.98px){
-  .retriv-page .connect-opt1{grid-template-columns:repeat(2, 1fr); gap:16px; max-width:680px;}
-  .retriv-page .opt1-card--web{grid-column:1 / -1;}
+/* ===== FOLLOW CTA (mirrored from EcosystemVnf with RetriV hero treatment) ===== */
+.retriv-page .follow-cta{
+  background:transparent;
+  padding:72px 0; text-align:center; border:none;
 }
-@media(min-width:900px){
-  .retriv-page .connect-opt1{grid-template-columns:repeat(3, 1fr); gap:20px;}
-  .retriv-page .opt1-card{padding:24px 22px;}
-  .retriv-page .opt1-top{margin-bottom:18px;}
-  .retriv-page .opt1-card strong{font-size:18px;}
-  .retriv-page .opt1-card--web{order:0;}
+.retriv-page .follow-cta-inner{max-width:720px; margin:0 auto;}
+.retriv-page .follow-cta .eyebrow{
+  color:var(--rt-white); border-bottom:none; display:inline-block;
+  font-size:clamp(20px,3.2vw,26px); letter-spacing:.08em;
+  text-transform:none; padding-bottom:0; margin-bottom:20px;
 }
+.retriv-page .follow-cta-inner p{
+  color:rgba(255,255,255,.94); font-size:clamp(17px,3.2vw,21px);
+  line-height:1.7; font-weight:400; margin-top:10px; text-wrap:pretty;
+}
+.retriv-page .desktop-br{display:none;}
+.retriv-page .mobile-br{display:inline;}
+@media(min-width:960px){
+  .retriv-page .desktop-br{display:inline;}
+  .retriv-page .mobile-br{display:none;}
+}
+@media(min-width:640px){
+  .retriv-page .follow-cta{padding:92px 0;}
+  .retriv-page .follow-cta .eyebrow{font-size:clamp(24px,3.6vw,30px);}
+}
+.retriv-page .follow-cta-glow{
+  position:relative;
+  overflow:hidden;
+  background:#0f3456;
+}
+.retriv-page .follow-cta-glow::before{
+  content:'';
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:url('/ecosystem-vnf/img/bg_01.png') center/cover no-repeat;
+  opacity:.75;
+}
+.retriv-page .follow-cta-glow::after{
+  content:'';
+  position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(135deg, rgba(30,92,166,.78), rgba(23,73,127,.85));
+}
+.retriv-page .follow-cta-glow .wrap{position:relative; z-index:3;}
 
 /* ===== FOOTER (Left-stacked corporate layout + tall world-map background) ===== */
 .retriv-page footer{
