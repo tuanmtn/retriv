@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react"
-import type { MouseEvent, PointerEvent, TouchEvent } from "react"
+import type { MouseEvent, PointerEvent } from "react"
+import Player from "@vimeo/player"
+
+function formatVideoTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00"
+  const s = Math.floor(seconds)
+  const mins = Math.floor(s / 60)
+  const secs = s % 60
+  return `${mins}:${secs.toString().padStart(2, "0")}`
+}
 
 /* ── Media ──────────────────────────────────────────────────────────────── */
 const ASSET_BASE = "/retriv"
@@ -39,7 +48,7 @@ const SUB_LANGS: ReadonlyArray<{ id: SubLang; label: Record<Lang, string> }> = [
 /* ── Static copy ─────────────────────────────────────────────────────────── */
 const T = {
   vi: {
-    brandId: "RETRIV™ · MỘT THÀNH VIÊN CỦA VNF",
+    brandId: "RetriV™ · Một thành viên của VNF",
     navAbout: "Giới thiệu",
     navApp: "Ứng dụng",
     navVision: "Định hướng",
@@ -84,9 +93,9 @@ const T = {
     scope0A: "Kinh tế tuần hoàn",
     scope0B: "& Quản lý chất thải",
     prize1: "Giải Nhất",
-    scope1: "Chung kết quốc gia Việt Nam",
+    scope1: "Chung kết quốc gia Việt\u00A0Nam",
     connectEyebrow: "KÊNH THÔNG TIN CHÍNH THỨC",
-    connectTitle: "Kết nối & theo dõi RetriV™ tại đây",
+    connectTitle: "Kết nối & theo dõi RetriV™ tại\u00A0đây",
     connectText: "",
     website: "Khám phá website RetriV™",
     followEyebrow: "Kết nối cùng RetriV™",
@@ -105,7 +114,7 @@ const T = {
     nextPhoto: "Ảnh tiếp theo",
   },
   en: {
-    brandId: "RETRIV™ · A MEMBER OF VNF",
+    brandId: "RetriV™ · A member of VNF",
     navAbout: "About",
     navApp: "Applications",
     navVision: "Vision",
@@ -200,7 +209,10 @@ const INDUSTRIES: ReadonlyArray<{
     key: "slaughter",
     group: "mix",
     image: `${ASSET_BASE}/industry-slaughter.webp`,
-    label: { vi: "Giết mổ gia súc, gia cầm", en: "Meat & poultry slaughter" },
+    label: {
+      vi: "Giết mổ gia\u00A0súc, gia\u00A0cầm",
+      en: "Meat & poultry\u00A0slaughter",
+    },
   },
   {
     key: "dairy",
@@ -270,13 +282,30 @@ export default function Retriv() {
   const [visibleCount, setVisibleCount] = useState(3)
   const [ringNoTransition, setRingNoTransition] = useState(false)
   const [industryPaused, setIndustryPaused] = useState(false)
+  const [industryHoveredIdx, setIndustryHoveredIdx] = useState<number | null>(null)
   const [teamIndex, setTeamIndex] = useState(0)
   const [teamPaused, setTeamPaused] = useState(false)
   const [teamDragging, setTeamDragging] = useState(false)
   const [videoLoading, setVideoLoading] = useState(true)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isMuted, setIsMuted] = useState(true)
+  const [volume, setVolume] = useState(1)
+  const [currentTime, setCurrentTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [controlsVisible, setControlsVisible] = useState(true)
+  const [isScrubbing, setIsScrubbing] = useState(false)
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [isHiding, setIsHiding] = useState(false)
 
+  const heroVideoRef = useRef<HTMLDivElement>(null)
+  const heroIframeRef = useRef<HTMLIFrameElement>(null)
+  const vimeoPlayerRef = useRef<Player | null>(null)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const lastVolumeRef = useRef(1)
+  const controlsTimerRef = useRef<number | null>(null)
+  const hoverIntentTimerRef = useRef<number | null>(null)
+  const isScrubbingRef = useRef(false)
   const videoLoadTimerRef = useRef<number | null>(null)
   const industryPanelRef = useRef<HTMLDivElement>(null)
   const industryVisibleRef = useRef(true)
@@ -284,7 +313,6 @@ export default function Retriv() {
   const teamSectionVisibleRef = useRef(true)
   const teamCarouselRef = useRef<HTMLDivElement>(null)
   const teamDragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null)
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const t = T[lang]
   const currentTeam = TEAM_PHOTOS[teamIndex]
@@ -294,6 +322,10 @@ export default function Retriv() {
 
   useEffect(() => {
     setVideoLoading(true)
+    setIsPlaying(false)
+    setCurrentTime(0)
+    setDuration(0)
+    setControlsVisible(true)
     if (videoLoadTimerRef.current) {
       window.clearTimeout(videoLoadTimerRef.current)
       videoLoadTimerRef.current = null
@@ -310,6 +342,76 @@ export default function Retriv() {
     }
   }, [currentVimeoId])
 
+  useEffect(() => {
+    const iframe = heroIframeRef.current
+    if (!iframe) return
+    const player = new Player(iframe)
+    vimeoPlayerRef.current = player
+
+    player.ready().then(() => {
+      player.getDuration().then((d) => setDuration(d)).catch(() => {})
+      player.setMuted(isMuted).catch(() => {})
+    }).catch(() => {})
+
+    player.on("play", () => setIsPlaying(true))
+    player.on("pause", () => setIsPlaying(false))
+    player.on("ended", () => {
+      setIsPlaying(false)
+      setControlsVisible(true)
+    })
+    player.on("timeupdate", (data: { seconds: number; duration: number }) => {
+      if (!isScrubbingRef.current) {
+        setCurrentTime(data.seconds)
+        if (data.duration) setDuration(data.duration)
+      }
+    })
+    player.on("loaded", () => {
+      player.getDuration().then((d) => setDuration(d)).catch(() => {})
+    })
+    player.on("volumechange", (data: { volume: number; muted?: boolean }) => {
+      const nextMuted = data.muted === true || data.volume === 0
+      setIsMuted(nextMuted)
+      if (typeof data.volume === "number" && data.volume > 0) {
+        setVolume(data.volume)
+        lastVolumeRef.current = data.volume
+      }
+    })
+
+    return () => {
+      vimeoPlayerRef.current = null
+      player.destroy().catch(() => {})
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentVimeoId])
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement))
+    }
+    document.addEventListener("fullscreenchange", onFsChange)
+    return () => document.removeEventListener("fullscreenchange", onFsChange)
+  }, [])
+
+  const scheduleHideControls = () => {
+    if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current)
+    setControlsVisible(true)
+    if (isPlaying && !isScrubbingRef.current) {
+      controlsTimerRef.current = window.setTimeout(() => {
+        setControlsVisible(false)
+      }, 2200)
+    }
+  }
+
+  useEffect(() => {
+    if (!isPlaying) {
+      if (controlsTimerRef.current) window.clearTimeout(controlsTimerRef.current)
+      setControlsVisible(true)
+    } else {
+      scheduleHideControls()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying])
+
   const handleVideoLoad = () => {
     if (videoLoadTimerRef.current) window.clearTimeout(videoLoadTimerRef.current)
     videoLoadTimerRef.current = window.setTimeout(() => {
@@ -317,6 +419,101 @@ export default function Retriv() {
       videoLoadTimerRef.current = null
     }, 260)
   }
+
+  const togglePlay = () => {
+    const player = vimeoPlayerRef.current
+    if (!player) return
+    scheduleHideControls()
+    if (isPlaying) {
+      player.pause().catch(() => {})
+    } else {
+      player.play().catch(() => {})
+    }
+  }
+
+  const toggleMute = () => {
+    const player = vimeoPlayerRef.current
+    if (!player) return
+    const nextMuted = !isMuted
+    setIsMuted(nextMuted)
+    player.setMuted(nextMuted).catch(() => {})
+    if (!nextMuted) {
+      const restore = lastVolumeRef.current > 0 ? lastVolumeRef.current : 1
+      setVolume(restore)
+      player.setVolume(restore).catch(() => {})
+    }
+    scheduleHideControls()
+  }
+
+  const handleVolumeChange = (nextVal: number) => {
+    const clamped = Math.max(0, Math.min(1, nextVal))
+    setVolume(clamped)
+    const nextMuted = clamped === 0
+    setIsMuted(nextMuted)
+    if (clamped > 0) lastVolumeRef.current = clamped
+    const player = vimeoPlayerRef.current
+    if (!player) return
+    player.setVolume(clamped).catch(() => {})
+    player.setMuted(nextMuted).catch(() => {})
+    scheduleHideControls()
+  }
+
+  const toggleFullscreen = () => {
+    const player = vimeoPlayerRef.current
+    const el = heroVideoRef.current
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {})
+      scheduleHideControls()
+      return
+    }
+    // Prefer container fullscreen so our custom control bar stays visible (and doesn't cover subtitles)
+    if (el && typeof el.requestFullscreen === "function") {
+      el.requestFullscreen().catch(() => {
+        player?.requestFullscreen?.().catch(() => {})
+      })
+    } else if (player && typeof player.requestFullscreen === "function") {
+      // iOS Safari fallback where element fullscreen isn't supported
+      player.requestFullscreen().catch(() => {})
+    }
+    scheduleHideControls()
+  }
+
+  const seekFromClientX = (clientX: number) => {
+    const bar = progressRef.current
+    const player = vimeoPlayerRef.current
+    if (!bar || !player || !duration) return
+    const rect = bar.getBoundingClientRect()
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const targetTime = ratio * duration
+    setCurrentTime(targetTime)
+    player.setCurrentTime(targetTime).catch(() => {})
+  }
+
+  const handleScrubDown = (e: PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation()
+    isScrubbingRef.current = true
+    setIsScrubbing(true)
+    e.currentTarget.setPointerCapture(e.pointerId)
+    seekFromClientX(e.clientX)
+    scheduleHideControls()
+  }
+
+  const handleScrubMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbingRef.current) return
+    seekFromClientX(e.clientX)
+  }
+
+  const handleScrubUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isScrubbingRef.current) return
+    isScrubbingRef.current = false
+    setIsScrubbing(false)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
+    scheduleHideControls()
+  }
+
+  const videoProgress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
 
   const visibleCountRef = useRef(visibleCount)
   visibleCountRef.current = visibleCount
@@ -328,10 +525,23 @@ export default function Retriv() {
     return Math.max(0, Math.min(INDUSTRY_RING.length - count, nextStart))
   }
 
+  const clearHoverIntent = () => {
+    if (hoverIntentTimerRef.current) {
+      window.clearTimeout(hoverIntentTimerRef.current)
+      hoverIntentTimerRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return () => clearHoverIntent()
+  }, [])
+
   const activateIndustry = (targetPos: number, manual = false) => {
     const clampedPos = Math.max(0, Math.min(INDUSTRY_RING.length - 1, targetPos))
     if (manual) lastIndustryActionRef.current = Date.now()
+    clearHoverIntent()
     setRingNoTransition(false)
+    setIndustryHoveredIdx(null)
     setIndustryIndex(clampedPos)
     setVisibleStart((prevStart) =>
       shiftIndustryWindow(clampedPos, prevStart, visibleCountRef.current)
@@ -339,10 +549,19 @@ export default function Retriv() {
   }
 
   const jumpToIndustryDot = (dotIdx: number) => {
-    let diff = dotIdx - activeIndustryDot
+    const curStartMod =
+      ((visibleStart % INDUSTRY_COUNT) + INDUSTRY_COUNT) % INDUSTRY_COUNT
+    let diff = dotIdx - curStartMod
     if (diff > INDUSTRY_COUNT / 2) diff -= INDUSTRY_COUNT
     if (diff < -INDUSTRY_COUNT / 2) diff += INDUSTRY_COUNT
-    activateIndustry(industryIndex + diff, true)
+    const maxStart = INDUSTRY_RING.length - visibleCountRef.current
+    const nextStart = Math.max(0, Math.min(maxStart, visibleStart + diff))
+    lastIndustryActionRef.current = Date.now()
+    clearHoverIntent()
+    setRingNoTransition(false)
+    setIndustryHoveredIdx(null)
+    setVisibleStart(nextStart)
+    setIndustryIndex(nextStart)
   }
 
   useEffect(() => {
@@ -387,7 +606,14 @@ export default function Retriv() {
   }, [visibleStart])
 
   const stepIndustry = (delta: number, manual = true) => {
-    activateIndustry(industryIndex + delta, manual)
+    const maxStart = INDUSTRY_RING.length - visibleCountRef.current
+    const nextStart = Math.max(0, Math.min(maxStart, visibleStart + delta))
+    if (manual) lastIndustryActionRef.current = Date.now()
+    clearHoverIntent()
+    setRingNoTransition(false)
+    setIndustryHoveredIdx(null)
+    setVisibleStart(nextStart)
+    setIndustryIndex(nextStart)
   }
 
   const stepIndustryRef = useRef(stepIndustry)
@@ -398,7 +624,8 @@ export default function Retriv() {
   }
 
   const handleTeamPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return
+    // Allow swipe/drag only on touch/pen (phone & tablet), not desktop mouse
+    if (e.pointerType === "mouse") return
     teamDragStartRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId }
     setTeamDragging(true)
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -416,29 +643,6 @@ export default function Retriv() {
     const dy = e.clientY - start.y
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
       stepTeam(dx > 0 ? -1 : 1)
-    }
-  }
-
-  const handleTouchStart = (e: TouchEvent) => {
-    touchStartRef.current = {
-      x: e.changedTouches[0].clientX,
-      y: e.changedTouches[0].clientY,
-    }
-  }
-
-  const handleTouchEnd = (
-    e: TouchEvent,
-    onPrev: () => void,
-    onNext: () => void
-  ) => {
-    const start = touchStartRef.current
-    touchStartRef.current = null
-    if (!start) return
-    const dx = e.changedTouches[0].clientX - start.x
-    const dy = e.changedTouches[0].clientY - start.y
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-      if (dx > 0) onPrev()
-      else onNext()
     }
   }
 
@@ -500,12 +704,14 @@ export default function Retriv() {
     if (teamPaused || teamDragging) return
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (mql.matches) return
-    const id = window.setInterval(() => {
+    // Photo #3 (3.jpg, index 2) stays on screen twice as long as other photos
+    const delay = teamIndex === 2 ? 8400 : 4200
+    const id = window.setTimeout(() => {
       if (teamSectionVisibleRef.current && !document.hidden) {
         setTeamIndex((prev) => (prev + 1) % TEAM_PHOTOS.length)
       }
-    }, 4200)
-    return () => window.clearInterval(id)
+    }, delay)
+    return () => window.clearTimeout(id)
   }, [teamPaused, teamDragging, teamIndex])
 
   /* Reveal animations and back-to-top button (mirrors EcosystemVnf) */
@@ -634,32 +840,161 @@ export default function Retriv() {
           </div>
 
           <div className="hero-media">
-            <div className="hero-video reveal">
-              <iframe
-                key={currentVimeoId}
-                className="hero-video-embed"
-                width={1920}
-                height={1080}
-                src={`https://player.vimeo.com/video/${currentVimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=0&muted=1&lang=en&quality=720p&title=0&byline=0&portrait=0&logourl=`}
-                title={`${t.videoTitle} — ${lang} / ${subLang}`}
-                allow="fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                onLoad={handleVideoLoad}
-              />
-              <div
-                className={`hero-video-loader ${videoLoading ? "" : "is-hidden"}`}
-                aria-hidden={!videoLoading}
-              >
-                <div className="hero-video-loader-ring">
-                  <span className="hero-video-spinner" aria-hidden="true" />
-                  <div className="hero-video-loader-disc">
-                    <img
-                      src={`${ASSET_BASE}/logo-footer.png`}
-                      alt="RetriV™"
-                      className="hero-video-loader-logo"
-                    />
+            <div
+              ref={heroVideoRef}
+              className={`hero-video ${isFullscreen ? "is-fullscreen" : ""}`}
+              onMouseMove={isFullscreen ? scheduleHideControls : undefined}
+              onMouseLeave={() => {
+                if (isFullscreen && isPlaying && !isScrubbingRef.current) setControlsVisible(false)
+              }}
+            >
+              <div className="hero-video-stage">
+                <iframe
+                  ref={heroIframeRef}
+                  key={currentVimeoId}
+                  className="hero-video-embed"
+                  width={1920}
+                  height={1080}
+                  src={`https://player.vimeo.com/video/${currentVimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=0&muted=1&controls=0&dnt=1&pip=0&playsinline=1&quality=720p&title=0&byline=0&portrait=0&logourl=`}
+                  title={`${t.videoTitle} — ${lang} / ${subLang}`}
+                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  onLoad={handleVideoLoad}
+                />
+
+                {/* Transparent tap layer to toggle play/pause cleanly */}
+                <button
+                  type="button"
+                  className={`hero-video-tap ${!isPlaying && !videoLoading ? "is-paused" : ""}`}
+                  aria-label={isPlaying ? "Pause video" : "Play video"}
+                  onClick={togglePlay}
+                >
+                  <span className="hero-video-center-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+                    </svg>
+                  </span>
+                </button>
+
+                <div
+                  className={`hero-video-loader ${videoLoading ? "" : "is-hidden"}`}
+                  aria-hidden={!videoLoading}
+                >
+                  <div className="hero-video-loader-ring">
+                    <span className="hero-video-spinner" aria-hidden="true" />
+                    <div className="hero-video-loader-disc">
+                      <img
+                        src={`${ASSET_BASE}/logo-footer.png`}
+                        alt="RetriV™"
+                        className="hero-video-loader-logo"
+                      />
+                    </div>
                   </div>
                 </div>
+              </div>
+
+              {/* Modern docked control bar (below video so subtitles are never covered) */}
+              <div
+                className={`hero-vbar ${!isFullscreen || controlsVisible || !isPlaying || isScrubbing ? "is-visible" : ""}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  className="hero-vbar-btn"
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  onClick={togglePlay}
+                >
+                  {isPlaying ? (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4.5" height="14" rx="1.4" />
+                      <rect x="13.5" y="5" width="4.5" height="14" rx="1.4" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M7 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L8.5 4.64A1 1 0 0 0 7 5.5Z" />
+                    </svg>
+                  )}
+                </button>
+
+                <span className="hero-vbar-time">
+                  {formatVideoTime(currentTime)}
+                  <span className="hero-vbar-dur"> / {formatVideoTime(duration)}</span>
+                </span>
+
+                <div
+                  ref={progressRef}
+                  className={`hero-vbar-progress ${isScrubbing ? "is-scrubbing" : ""}`}
+                  role="slider"
+                  aria-label="Seek video"
+                  aria-valuemin={0}
+                  aria-valuemax={Math.round(duration)}
+                  aria-valuenow={Math.round(currentTime)}
+                  tabIndex={0}
+                  onPointerDown={handleScrubDown}
+                  onPointerMove={handleScrubMove}
+                  onPointerUp={handleScrubUp}
+                  onPointerCancel={handleScrubUp}
+                >
+                  <div className="hero-vbar-track">
+                    <div
+                      className="hero-vbar-fill"
+                      style={{ width: `${videoProgress}%` }}
+                    >
+                      <span className="hero-vbar-thumb" aria-hidden="true" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="hero-vbar-vol">
+                  <button
+                    type="button"
+                    className="hero-vbar-btn"
+                    aria-label={isMuted ? "Unmute" : "Mute"}
+                    onClick={toggleMute}
+                  >
+                    {isMuted ? (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
+                        <path d="m22 9-6 6M16 9l6 6" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none" />
+                        <path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13" />
+                      </svg>
+                    )}
+                  </button>
+                  <input
+                    type="range"
+                    className="hero-vbar-volume"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={isMuted ? 0 : volume}
+                    aria-label="Volume"
+                    style={{
+                      background: `linear-gradient(90deg, #30A5D4 ${(isMuted ? 0 : volume) * 100}%, rgba(255,255,255,.26) ${(isMuted ? 0 : volume) * 100}%)`,
+                    }}
+                    onChange={(e) => handleVolumeChange(Number(e.target.value))}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="hero-vbar-btn"
+                  aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  onClick={toggleFullscreen}
+                >
+                  {isFullscreen ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                    </svg>
+                  )}
+                </button>
               </div>
             </div>
             <div className="hero-subtabs-wrap">
@@ -719,22 +1054,20 @@ export default function Retriv() {
 
             <div
               ref={industryPanelRef}
-              className="app-expand"
+              className={`app-expand ${industryHoveredIdx !== null ? "has-hover" : ""}`}
               data-no-transition={ringNoTransition ? "true" : undefined}
               aria-label={t.appTitle}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") {
+                  clearHoverIntent()
+                  setIndustryHoveredIdx(null)
+                }
+              }}
               onFocus={() => setIndustryPaused(true)}
               onBlur={() => setIndustryPaused(false)}
               onPointerDown={() => {
                 lastIndustryActionRef.current = Date.now()
               }}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={(e) =>
-                handleTouchEnd(
-                  e,
-                  () => stepIndustry(-1, true),
-                  () => stepIndustry(1, true)
-                )
-              }
               onKeyDown={(e) => {
                 if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                   e.preventDefault()
@@ -745,7 +1078,7 @@ export default function Retriv() {
               {INDUSTRY_RING.map((item, idx) => {
                 const lastVisible = visibleStart + visibleCount - 1
                 const isHidden = idx < visibleStart || idx > lastVisible
-                const isExpanded = idx === industryIndex
+                const isExpanded = !isHidden && industryHoveredIdx === idx
                 const isLastVisible = idx === lastVisible
                 return (
                   <button
@@ -764,7 +1097,30 @@ export default function Retriv() {
                     ]
                       .filter(Boolean)
                       .join(" ")}
-                    onClick={() => activateIndustry(idx, true)}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse" && !isHidden) {
+                        clearHoverIntent()
+                        hoverIntentTimerRef.current = window.setTimeout(() => {
+                          setIndustryHoveredIdx(idx)
+                          hoverIntentTimerRef.current = null
+                        }, 140)
+                      }
+                    }}
+                    onPointerDown={(e) => {
+                      if (e.pointerType !== "mouse" && !isHidden) {
+                        lastIndustryActionRef.current = Date.now()
+                        setIndustryHoveredIdx(idx)
+                      }
+                    }}
+                    onPointerUp={(e) => {
+                      if (e.pointerType !== "mouse") {
+                        setIndustryHoveredIdx(null)
+                      }
+                    }}
+                    onPointerCancel={() => setIndustryHoveredIdx(null)}
+                    onClick={() => {
+                      activateIndustry(idx, true)
+                    }}
                   >
                     <img src={item.image} alt="" decoding="async" />
                     <span className="app-image-label">{item.label[lang]}</span>
@@ -1256,8 +1612,8 @@ html{
 @media(min-width:720px){ .retriv-page .eyebrow{letter-spacing:.16em; font-size:13.5px;} }
 
 .retriv-page .brand-id{
-  display:flex; align-items:center; gap:10px; font-size:clamp(14px,2.2vw,18px); font-weight:800;
-  letter-spacing:.06em; line-height:1.5; color:var(--rt-white); text-transform:uppercase; margin-bottom:16px; opacity:.94;
+  display:flex; align-items:center; gap:10px; font-size:clamp(14px,2.2vw,18px); font-weight:700;
+  letter-spacing:.02em; line-height:1.5; color:var(--rt-white); margin-bottom:16px; opacity:.95;
 }
 .retriv-page .brand-id::before{
   content:''; width:8px; height:8px; border-radius:50%; background:var(--rt-green-accent); flex:0 0 auto;
@@ -1371,17 +1727,20 @@ html{
 
 .retriv-page .hero-media{display:flex; flex-direction:column; gap:14px; width:100%;}
 .retriv-page .hero-video{
-  position:relative; border-radius:var(--rt-radius-card); overflow:hidden; width:100%;
-  background:#ffffff;
-  border:1px solid rgba(255,255,255,.35);
-  display:flex; align-items:center; justify-content:center;
+  position:relative; border-radius:12px; overflow:hidden; width:100%;
+  background:#0d233a;
+  border:1px solid rgba(255,255,255,.28);
+  display:flex; flex-direction:column;
   box-shadow:0 20px 50px rgba(12,48,88,.28);
 }
+.retriv-page .hero-video-stage{
+  position:relative; width:100%; aspect-ratio:16/9; background:#ffffff; overflow:hidden;
+}
 .retriv-page .hero-video .hero-video-embed{
-  width:100%; height:auto; aspect-ratio:16/9; display:block; border:0; background:#ffffff;
+  width:100%; height:100%; display:block; border:0; background:#ffffff;
 }
 .retriv-page .hero-video-loader{
-  position:absolute; inset:0; z-index:3;
+  position:absolute; inset:0; z-index:5;
   display:flex; align-items:center; justify-content:center;
   background:radial-gradient(circle at center, #ffffff 42%, #eef7fc 100%);
   opacity:1; visibility:visible;
@@ -1420,6 +1779,172 @@ html{
 }
 @keyframes rt-video-spin{
   to{transform:rotate(360deg);}
+}
+
+/* ===== CUSTOM GLASSMORPHISM VIMEO CONTROL BAR ===== */
+.retriv-page .hero-video:fullscreen,
+.retriv-page .hero-video.is-fullscreen{
+  position:fixed; inset:0; z-index:99999;
+  width:100vw; height:100vh; max-width:none;
+  display:flex; flex-direction:column;
+  border-radius:0; border:0; background:#000;
+  opacity:1 !important; transform:none !important;
+}
+.retriv-page .hero-video:fullscreen .hero-video-stage,
+.retriv-page .hero-video.is-fullscreen .hero-video-stage{
+  flex:1 1 auto; width:100%; height:auto; min-height:0;
+  max-height:none; aspect-ratio:auto; background:#000;
+}
+.retriv-page .hero-video:fullscreen .hero-video-embed,
+.retriv-page .hero-video.is-fullscreen .hero-video-embed{
+  width:100%; height:100%; background:#000;
+}
+.retriv-page .hero-video-tap{
+  position:absolute; inset:0; z-index:2;
+  background:transparent; border:0; padding:0;
+  display:grid; place-items:center;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.retriv-page .hero-video-center-play{
+  width:clamp(54px, 12vw, 68px);
+  height:clamp(54px, 12vw, 68px);
+  border-radius:50%;
+  background:rgba(12,42,72,.52);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1.5px solid rgba(255,255,255,.38);
+  color:#fff;
+  display:grid; place-items:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);
+  opacity:0; transform:scale(.84);
+  transition:opacity .25s ease, transform .25s cubic-bezier(.22,1,.36,1), background .2s ease;
+}
+.retriv-page .hero-video-center-play svg{
+  width:clamp(22px, 5vw, 28px);
+  height:clamp(22px, 5vw, 28px);
+  margin-left:3px;
+}
+.retriv-page .hero-video-tap.is-paused .hero-video-center-play{
+  opacity:1; transform:scale(1);
+}
+.retriv-page .hero-video-tap.is-paused:hover .hero-video-center-play{
+  background:rgba(48,165,212,.88);
+  border-color:rgba(255,255,255,.8);
+  transform:scale(1.08);
+}
+
+.retriv-page .hero-vbar{
+  position:relative; z-index:3; flex:0 0 auto;
+  height:clamp(40px, 7vw, 46px);
+  padding:0 clamp(10px, 2vw, 16px);
+  display:flex; align-items:center; gap:clamp(8px, 1.6vw, 12px);
+  background:linear-gradient(180deg, #102a46 0%, #0b1f35 100%);
+  border-top:1px solid rgba(255,255,255,.12);
+  color:#fff;
+  opacity:1; transform:none; pointer-events:auto;
+}
+.retriv-page .hero-video:fullscreen .hero-vbar,
+.retriv-page .hero-video.is-fullscreen .hero-vbar{
+  height:52px;
+  padding:0 20px;
+  border-radius:0;
+  border-top:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(180deg, #102a46 0%, #0b1f35 100%);
+  opacity:1; transform:none; pointer-events:auto;
+}
+.retriv-page .hero-vbar-btn{
+  width:clamp(28px, 5vw, 32px);
+  height:clamp(28px, 5vw, 32px);
+  flex:0 0 auto;
+  border:0; border-radius:50%; padding:0;
+  background:transparent; color:#fff;
+  display:grid; place-items:center;
+  cursor:pointer;
+  transition:background .18s ease, color .18s ease, transform .14s ease;
+}
+.retriv-page .hero-vbar-btn svg{width:17px; height:17px; display:block;}
+.retriv-page .hero-vbar-btn:hover{background:rgba(255,255,255,.16); color:#7fd8fa;}
+.retriv-page .hero-vbar-btn:active{transform:scale(.9);}
+
+.retriv-page .hero-vbar-time{
+  font-size:clamp(11px, 2.2vw, 12.5px);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  color:rgba(255,255,255,.92);
+  flex:0 0 auto;
+  letter-spacing:.01em;
+}
+.retriv-page .hero-vbar-dur{color:rgba(255,255,255,.6);}
+@media(max-width:420px){
+  .retriv-page .hero-vbar-dur{display:none;}
+}
+
+.retriv-page .hero-vbar-vol{
+  display:flex; align-items:center; gap:0; flex:0 0 auto;
+}
+.retriv-page .hero-vbar-volume{
+  -webkit-appearance:none; appearance:none;
+  width:0; opacity:0; margin:0; pointer-events:none;
+  height:4px; border-radius:999px;
+  outline:none; cursor:pointer;
+  transition:width .24s cubic-bezier(.22,1,.36,1), opacity .2s ease, margin-left .24s cubic-bezier(.22,1,.36,1), height .16s ease;
+}
+.retriv-page .hero-vbar-vol:hover .hero-vbar-volume,
+.retriv-page .hero-vbar-vol:focus-within .hero-vbar-volume{
+  width:68px; opacity:1; margin-left:6px; pointer-events:auto;
+}
+.retriv-page .hero-vbar-volume:hover{height:5px;}
+.retriv-page .hero-vbar-volume::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:12px; height:12px; border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 0 2px rgba(48,165,212,.45), 0 1px 4px rgba(0,0,0,.35);
+  cursor:pointer;
+}
+.retriv-page .hero-vbar-volume::-moz-range-thumb{
+  width:12px; height:12px; border-radius:50%; border:0;
+  background:#fff;
+  box-shadow:0 0 0 2px rgba(48,165,212,.45), 0 1px 4px rgba(0,0,0,.35);
+  cursor:pointer;
+}
+@media(max-width:559px){
+  .retriv-page .hero-vbar-volume{display:none;}
+}
+
+.retriv-page .hero-vbar-progress{
+  flex:1 1 auto; min-width:40px;
+  height:24px;
+  display:flex; align-items:center;
+  cursor:pointer;
+  touch-action:none;
+}
+.retriv-page .hero-vbar-track{
+  position:relative; width:100%; height:4px;
+  border-radius:999px;
+  background:rgba(255,255,255,.26);
+  transition:height .16s ease;
+}
+.retriv-page .hero-vbar-progress:hover .hero-vbar-track,
+.retriv-page .hero-vbar-progress.is-scrubbing .hero-vbar-track{
+  height:6px;
+}
+.retriv-page .hero-vbar-fill{
+  position:relative; height:100%; min-width:0;
+  border-radius:999px;
+  background:linear-gradient(90deg, #30A5D4 0%, #6DD4F8 100%);
+}
+.retriv-page .hero-vbar-thumb{
+  position:absolute; right:-6px; top:50%; transform:translateY(-50%) scale(0);
+  width:12px; height:12px; border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(48,165,212,.45), 0 2px 6px rgba(0,0,0,.35);
+  transition:transform .16s cubic-bezier(.22,1,.36,1);
+}
+.retriv-page .hero-vbar-progress:hover .hero-vbar-thumb,
+.retriv-page .hero-vbar-progress.is-scrubbing .hero-vbar-thumb{
+  transform:translateY(-50%) scale(1);
 }
 .retriv-page .hero-subtabs-wrap{
   display:flex; flex-direction:column; gap:10px; width:100%;
@@ -1535,8 +2060,8 @@ html{
 }
 .retriv-page .app-image-card.is-last-visible{margin-right:0;}
 .retriv-page .app-image-card.is-hidden{
-  flex-grow:0;
-  flex-basis:0;
+  flex-grow:0 !important;
+  flex-basis:0 !important;
   min-width:0;
   margin-right:0;
   opacity:0;
@@ -1559,16 +2084,21 @@ html{
   position:absolute; z-index:2; top:20px; left:50%;
   width:calc(100% - 28px);
   text-align:center;
+  text-wrap:balance;
   white-space:normal; word-break:normal;
   font-size:clamp(20px, 2.5vw, 30px); font-weight:750;
   line-height:1.18; letter-spacing:-.3px; color:var(--rt-white);
   text-shadow:0 1px 6px rgba(0,0,0,.55);
   transform-origin:top center;
-  transform:translateX(-50%) scale(.66) translateZ(0);
-  opacity:.92;
+  transform:translateX(-50%) scale(.8) translateZ(0);
+  opacity:.95;
   transition:transform .48s cubic-bezier(.22,.61,.36,1), opacity .28s ease;
   will-change:transform, opacity;
   pointer-events:none;
+}
+.retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
+  transform:translateX(-50%) scale(.62) translateZ(0);
+  opacity:.85;
 }
 .retriv-page .app-image-card.expanded .app-image-label{
   transform:translateX(-50%) scale(1) translateZ(0);
@@ -1696,9 +2226,13 @@ html{
   }
   .retriv-page .app-image-card.expanded{flex-grow:2.8;}
   .retriv-page .app-image-card .app-image-label{
-    top:14px; left:50%; width:138%;
+    top:14px; left:50%; width:calc(100% - 16px);
     font-size:21px; line-height:1.18; letter-spacing:-.2px;
-    transform:translateX(-50%) scale(.62) translateZ(0);
+    transform:translateX(-50%) scale(.78) translateZ(0);
+  }
+  .retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
+    width:138%;
+    transform:translateX(-50%) scale(.58) translateZ(0);
   }
   .retriv-page .app-image-card.expanded .app-image-label{
     width:calc(100% - 20px);
@@ -1732,6 +2266,9 @@ html{
   aspect-ratio:1.65/1; background:#C9DCE6; box-shadow:var(--rt-shadow-md);
   touch-action:pan-y; user-select:none; -webkit-user-select:none;
   cursor:grab;
+}
+@media(min-width:1024px){
+  .retriv-page .team-card{cursor:default;}
 }
 .retriv-page .team-card[data-dragging="true"]{cursor:grabbing;}
 .retriv-page .team-card img{width:100%; height:100%; object-fit:cover; pointer-events:none;}
@@ -1845,13 +2382,14 @@ html{
 }
 .retriv-page .award-center h4{
   font-size:clamp(16px, 4vw, 22px); margin:2px 0 4px; color:var(--rt-blue); font-weight:800; line-height:1.25;
+  text-wrap:balance;
 }
 @media(min-width:900px){
   .retriv-page .award-center h4{font-size:clamp(17px, 1.7vw, 22px);}
 }
 .retriv-page .award-scope{
   font-size:clamp(12.5px, 3.1vw, 15px); line-height:1.48; color:#233d52; font-weight:500;
-  margin-bottom:4px;
+  margin-bottom:4px; text-wrap:balance;
 }
 .retriv-page .award-scope-prefix,
 .retriv-page .award-scope-name{display:block;}
@@ -1868,7 +2406,7 @@ html{
 /* ===== CONNECT SECTION ===== */
 .retriv-page .section-connect{padding:68px 0; background:var(--rt-white); text-align:center;}
 @media(min-width:720px){ .retriv-page .section-connect{padding:88px 0;} }
-.retriv-page .section-connect h2{font-size:clamp(24px,3.8vw,40px); margin-bottom:clamp(28px,4vw,44px);}
+.retriv-page .section-connect h2{font-size:clamp(24px,3.8vw,40px); margin-bottom:clamp(28px,4vw,44px); text-wrap:balance;}
 .retriv-page .connect-lead{font-size:17.5px; color:var(--rt-text-soft); margin-bottom:32px;}
 .retriv-page .connect-head{max-width:680px; margin:0 auto;}
 
