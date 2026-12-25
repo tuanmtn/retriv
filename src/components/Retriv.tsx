@@ -91,7 +91,7 @@ const T = {
     website: "Khám phá website RetriV™",
     followEyebrow: "Kết nối cùng RetriV™",
     followText:
-      "Theo dõi các kênh của RetriV™ [br-m]để không bỏ lỡ những câu chuyện, [br-d]giải pháp và sáng kiến mới nhất [br-m]về thu hồi dinh dưỡng.",
+      "Theo dõi các kênh của RetriV™ [br-m]để không bỏ lỡ những câu chuyện,[br-m] [br-d]giải pháp và sáng kiến mới nhất [br-m]về thu hồi dinh dưỡng.",
     footSalesTitle: "LIÊN HỆ KINH DOANH",
     footSalesNote: "(Mobile, Viber, Zalo, WhatsApp, FB Messenger)",
     footHeadTitle: "TRỤ SỞ CHÍNH",
@@ -157,7 +157,7 @@ const T = {
     website: "Explore RetriV's website",
     followEyebrow: "Stay connected with RetriV™",
     followText:
-      "Follow RetriV™ channels [br-m]to stay updated on our latest stories, [br-d]solutions, and initiatives [br-m]in nutrient recovery.",
+      "Follow RetriV™ channels [br-m]to stay updated on our latest stories,[br-m] [br-d]solutions, and initiatives [br-m]in nutrient recovery.",
     footSalesTitle: "CONTACT SALES",
     footSalesNote: "(Mobile, Viber, Zalo, WhatsApp, FB Messenger)",
     footHeadTitle: "HEADQUARTERS",
@@ -231,22 +231,8 @@ const INDUSTRIES: ReadonlyArray<{
 const TEAM_PHOTOS: ReadonlyArray<{
   image: string
   title: Record<Lang, string>
-}> = [
-  "1.png",
-  "2.png",
-  "3.png",
-  "4.png",
-  "5.png",
-  "6.jpg",
-  "7.jpg",
-  "8.jpg",
-  "9.jpg",
-  "10.jpeg",
-  "11.jpg",
-  "12.jpg",
-  "13.jpg",
-].map((file, idx) => ({
-  image: `${ASSET_BASE}/circular-vision/${file}`,
+}> = Array.from({ length: 13 }, (_, idx) => ({
+  image: `${ASSET_BASE}/circular-vision/${idx + 1}.jpg`,
   title: {
     vi: `Đội ngũ RetriV™ ${idx + 1}`,
     en: `RetriV™ team ${idx + 1}`,
@@ -499,6 +485,15 @@ export default function Retriv() {
     )
     obs.observe(el)
     return () => obs.disconnect()
+  }, [])
+
+  /* Preload team photos in background so carousel transitions are instant */
+  useEffect(() => {
+    TEAM_PHOTOS.forEach((photo) => {
+      const img = new window.Image()
+      img.decoding = "async"
+      img.src = photo.image
+    })
   }, [])
 
   useEffect(() => {
@@ -906,7 +901,7 @@ export default function Retriv() {
                 <div className="award-frame">
                   <div className="award-branch left" aria-hidden="true">
                     <img
-                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
                       alt=""
                       decoding="async"
                     />
@@ -926,7 +921,7 @@ export default function Retriv() {
                   </div>
                   <div className="award-branch right" aria-hidden="true">
                     <img
-                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
                       alt=""
                       decoding="async"
                     />
@@ -938,7 +933,7 @@ export default function Retriv() {
                 <div className="award-frame">
                   <div className="award-branch left" aria-hidden="true">
                     <img
-                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
                       alt=""
                       decoding="async"
                     />
@@ -952,7 +947,7 @@ export default function Retriv() {
                   </div>
                   <div className="award-branch right" aria-hidden="true">
                     <img
-                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
                       alt=""
                       decoding="async"
                     />
@@ -971,48 +966,6 @@ export default function Retriv() {
             <h2>{t.connectTitle}</h2>
           </div>
           <div className="connect-opt2">
-            <a
-              className="opt2-tile"
-              href="https://www.facebook.com/retrivvnf"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ borderColor: "#1877F2", color: "#1877F2" }}
-            >
-              <span className="opt2-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48">
-                  <path
-                    fill="#1877F2"
-                    d="M25.638,48 L2.649,48 C1.186,48 0,46.814 0,45.351 L0,2.649 C0,1.186 1.186,0 2.649,0 L45.351,0 C46.814,0 48,1.186 48,2.649 L48,45.351 C48,46.814 46.814,48 45.351,48 L33.119,48 L33.119,29.412 L39.359,29.412 L40.293,22.168 L33.119,22.168 L33.119,17.543 C33.119,15.445 33.702,14.016 36.709,14.016 L40.545,14.014 L40.545,7.535 C39.882,7.447 37.605,7.25 34.956,7.25 C29.425,7.25 25.638,10.626 25.638,16.825 L25.638,22.168 L19.383,22.168 L19.383,29.412 L25.638,29.412 L25.638,48 Z"
-                  />
-                </svg>
-              </span>
-              <span className="opt2-text">
-                <strong>Facebook</strong>
-                <small>RetriV™</small>
-              </span>
-            </a>
-
-            <a
-              className="opt2-tile"
-              href="https://www.linkedin.com/company/retriv/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ borderColor: "#0A66C2", color: "#0A66C2" }}
-            >
-              <span className="opt2-icon" aria-hidden="true">
-                <svg viewBox="0 0 382 382">
-                  <path
-                    fill="#0A66C2"
-                    d="M347.445,0H34.555C15.471,0,0,15.471,0,34.555v312.889C0,366.529,15.471,382,34.555,382h312.889 C366.529,382,382,366.529,382,347.444V34.555C382,15.471,366.529,0,347.445,0z M118.207,329.844c0,5.554-4.502,10.056-10.056,10.056 H65.345c-5.554,0-10.056-4.502-10.056-10.056V150.403c0-5.554,4.502-10.056,10.056-10.056h42.806 c5.554,0,10.056,4.502,10.056,10.056V329.844z M86.748,123.432c-22.459,0-40.666-18.207-40.666-40.666S64.289,42.1,86.748,42.1 s40.666,18.207,40.666,40.666S109.208,123.432,86.748,123.432z M341.91,330.654c0,5.106-4.14,9.246-9.246,9.246H286.73 c-5.106,0-9.246-4.14-9.246-9.246v-84.168c0-12.556,3.683-55.021-32.813-55.021c-28.309,0-34.051,29.066-35.204,42.11v97.079 c0,5.106-4.139,9.246-9.246,9.246h-44.426c-5.106,0-9.246-4.14-9.246-9.246V149.593c0-5.106,4.14-9.246,9.246-9.246h44.426 c5.106,0,9.246,4.14,9.246,9.246v15.655c10.497-15.753,26.097-27.912,59.312-27.912c73.552,0,73.131,68.716,73.131,106.472 L341.91,330.654Z"
-                  />
-                </svg>
-              </span>
-              <span className="opt2-text">
-                <strong>LinkedIn</strong>
-                <small>RetriV™</small>
-              </span>
-            </a>
-
             <a
               className="opt2-tile opt2-tile--web"
               href="https://www.retriv.vn/"
@@ -1038,7 +991,6 @@ export default function Retriv() {
               </span>
               <span className="opt2-text">
                 <strong>Website</strong>
-                <small>www.retriv.vn</small>
               </span>
             </a>
 
@@ -1048,27 +1000,56 @@ export default function Retriv() {
               style={{ borderColor: "#4e78c6", color: "#4e78c6" }}
             >
               <span className="opt2-icon" aria-hidden="true">
-                <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="rtMailBadge" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#5A86D6" />
-                      <stop offset="100%" stopColor="#3359A1" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="48" height="48" rx="3.2" fill="url(#rtMailBadge)" />
-                  <path
-                    fill="#fff"
-                    d="M11.6 13H36.4C37.6 13 38.6 13.8 38.9 14.9L24 25.1L9.1 14.9C9.4 13.8 10.4 13 11.6 13Z"
-                  />
-                  <path
-                    fill="#fff"
-                    d="M9 17.6L22.6 26.9C23.4 27.5 24.6 27.5 25.4 26.9L39 17.6V32.4C39 33.8 37.8 35 36.4 35H11.6C10.2 35 9 33.8 9 32.4V17.6Z"
-                  />
+                <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                  <path fill="#FFFFFF" d="M262.8 139.5l497.4-2.5v219.2s59.7 25.8 66.9 30.5c21.6 14.3 53.6 20 53.6 92.3v323.7c0 41.2-33.4 74.5-74.5 74.5H216.4c-41.2 0-74.5-33.4-74.5-74.5V497c0-5.4 0.6-15.2 0-27-1.3-25.8 3.7-51.1 29.7-70.2 15.1-11.1 34.5-18.5 51-25.9 22.4-10.1 40.2-17.9 40.2-17.9V139.5z" />
+                  <path fill="#E6E6E6" d="M262.8 399.8l-38.7 17.3-0.4 0.2c-16.2 6.4-26.4 12.4-32.6 18.5l71.8 38.8v-74.8zM797.8 416.7L760.2 400v74.4l70.6-38.2c-6.5-5.6-16.9-11.5-33-19.5z" />
+                  <path fill="#4e78c6" d="M252.6 753.6V560.7c0-5.5-4.5-10-10-10s-10 4.5-10 10v192.9c0 19.5 15.9 35.4 35.4 35.4h298.8c5.5 0 10-4.5 10-10s-4.5-10-10-10H267.9c-8.4-0.1-15.3-7-15.3-15.4z" />
+                  <path fill="#4e78c6" d="M302.8 368.6zM878 437.7c0 0.2 0.1 0.3 0.1 0.4 0-0.1-0.1-0.3-0.1-0.4zM607.2 475.5c15.4-8.5 27.6-20.2 35.1-33.4 2.4-2.2 3.8-5.1 4-8.3 0.3-0.8 0.7-1.7 1-2.5h-1c-0.2-6.8-5.9-12.2-12.8-12.2-6.6 0-12.1 5-12.7 11.6h-0.2c-9.9 12.4-23 21.1-39.2 27.3-16.2 6.2-35.6 10.2-58.2 10.2-23.4 0-42.8-4.6-61-12-17.9-7.2-33-19.9-43.2-36.2-10-16.1-15-33.3-15-53 0-20.2 5.1-39.6 14.1-58.3 8.7-18.3 22.8-33.4 40.4-43.4 17.8-10.3 38.2-15.6 63.7-15.6 30.1 0 53.6 7.9 70.4 23.3 16.8 15.4 21.8 34.6 21.8 57.5 0 12.8-1.6 25.1-7.5 37-5.9 11.9-11.7 18.4-21.3 25.5-7.1 5.4-23.1 11.7-27.7 11.7-1.5 0-2.8-0.6-3.9-1.8-1.1-1.1-1.6-2.9-1.6-5.2 0.3-4.3 1-8.6 2-12.9l21-80.3c1-1.8 1.8-3.7 1.8-5.9l-0.1-0.6 0.1-0.4h-0.1v-0.1c0-6.7-5.6-12.2-12.4-12.2-3.3 0-6.4 1.2-8.8 3.5-2.3 2.3-3.7 5.4-3.7 8.7l0.1 1.1c0 0.8 0.3 1.5 0.5 2.2l-1.3 4.7c-8-12.7-26.8-20.5-43.7-20.5-14.3 0-35.7 9.9-50.3 32.2-10.8 17.1-17 36.7-17.8 56.8-0.6 17.7 4.7 33.4 15 44 10.3 10.6 23 13.7 30.9 13.7 14.5 0 27.4-5.3 38.5-15.9 1.1 4.8 3.9 9 7.9 11.8 3.9 2.7 9.8 4.1 17.7 4.1 29.1 0 55.9-15.2 70.7-35.6 12.7-17.3 19.8-40.6 19.8-64.3 0-19.9-3.2-38.3-13-55.1-9.8-16.8-22.4-29.8-40.9-38.9-18.5-9.1-39.6-13.7-63.4-13.7-28 0-53 5.7-74.8 17-21.8 11.3-39 28.3-51.5 50.8-12.6 22.6-18.9 46.9-18.9 73.1-0.2 23.1 5.5 45.8 16.6 66.1 11.2 20.9 29 37.4 50.6 47.2 22.7 10.4 49.5 15.6 80.7 15.6 32 0 59.3-6.1 81.6-18.4zM530 368.6c-3.7 10.9-8 19.2-13 24.9-3.5 4-7.1 6.9-10.6 8.8-4.7 2.6-8.2 4.6-13.6 4.6-7.2 0-16.3-2.8-21.1-8.4-4.9-5.6-7.3-14.3-7.3-26.1 0-8.8 4.6-19 8.1-30.4 3.5-11.4 8.7-17.2 15.6-23.4 6.9-6.2 13.2-7.9 21.3-7.9 7.6 0 15.6 2.2 20.5 7.8 5 5.6 8.1 10 8.1 20.5 0.1 9.3-4.4 18.7-8 29.6z" />
+                  <path fill="#4e78c6" d="M878.1 438.1c0-0.2-0.1-0.3-0.1-0.4-8.7-30.2-37.2-44.3-62.8-57l-0.4-0.2-54.6-24.4V137l-497.4 2.5V356l-54.2 24.2c-31.1 12.3-66.7 32.3-66.7 77.5v345.1c0 41 33.4 74.4 74.4 74.4h590c41 0 74.4-33.4 74.4-74.4V457.7c0-7.2-0.9-13.7-2.6-19.6zM760.2 400l37.6 16.8c16.2 8 26.5 13.9 33 19.4l-70.6 38.2V400z m-457.4-31.4V179.3l417.4-2.1V496l-199 107.7c-6.1 3.3-13.5 3.3-19.6 0L302.8 496.2V368.6z m-40 31.2v74.8L191 435.7c6.2-6.1 71.8-35.9 71.8-35.9z m577.9 403c0 19-15.4 34.4-34.4 34.4h-590c-19 0-34.4-15.4-34.4-34.4V476.3L482.4 639c9 4.9 18.9 7.3 28.9 7.3 9.9 0 19.8-2.4 28.9-7.3l300.5-162.7v326.5z" />
                 </svg>
               </span>
               <span className="opt2-text">
                 <strong>Email</strong>
-                <small>retriv@vnfoods.vn</small>
+              </span>
+            </a>
+
+            <a
+              className="opt2-tile"
+              href="https://www.linkedin.com/company/retriv/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ borderColor: "#0A66C2", color: "#0A66C2" }}
+            >
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 382 382">
+                  <path
+                    fill="#0A66C2"
+                    d="M347.445,0H34.555C15.471,0,0,15.471,0,34.555v312.889C0,366.529,15.471,382,34.555,382h312.889 C366.529,382,382,366.529,382,347.444V34.555C382,15.471,366.529,0,347.445,0z M118.207,329.844c0,5.554-4.502,10.056-10.056,10.056 H65.345c-5.554,0-10.056-4.502-10.056-10.056V150.403c0-5.554,4.502-10.056,10.056-10.056h42.806 c5.554,0,10.056,4.502,10.056,10.056V329.844z M86.748,123.432c-22.459,0-40.666-18.207-40.666-40.666S64.289,42.1,86.748,42.1 s40.666,18.207,40.666,40.666S109.208,123.432,86.748,123.432z M341.91,330.654c0,5.106-4.14,9.246-9.246,9.246H286.73 c-5.106,0-9.246-4.14-9.246-9.246v-84.168c0-12.556,3.683-55.021-32.813-55.021c-28.309,0-34.051,29.066-35.204,42.11v97.079 c0,5.106-4.139,9.246-9.246,9.246h-44.426c-5.106,0-9.246-4.14-9.246-9.246V149.593c0-5.106,4.14-9.246,9.246-9.246h44.426 c5.106,0,9.246,4.14,9.246,9.246v15.655c10.497-15.753,26.097-27.912,59.312-27.912c73.552,0,73.131,68.716,73.131,106.472 L341.91,330.654Z"
+                  />
+                </svg>
+              </span>
+              <span className="opt2-text">
+                <strong>LinkedIn</strong>
+              </span>
+            </a>
+
+            <a
+              className="opt2-tile"
+              href="https://www.facebook.com/retrivvnf"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ borderColor: "#1877F2", color: "#1877F2" }}
+            >
+              <span className="opt2-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48">
+                  <path
+                    fill="#1877F2"
+                    d="M25.638,48 L2.649,48 C1.186,48 0,46.814 0,45.351 L0,2.649 C0,1.186 1.186,0 2.649,0 L45.351,0 C46.814,0 48,1.186 48,2.649 L48,45.351 C48,46.814 46.814,48 45.351,48 L33.119,48 L33.119,29.412 L39.359,29.412 L40.293,22.168 L33.119,22.168 L33.119,17.543 C33.119,15.445 33.702,14.016 36.709,14.016 L40.545,14.014 L40.545,7.535 C39.882,7.447 37.605,7.25 34.956,7.25 C29.425,7.25 25.638,10.626 25.638,16.825 L25.638,22.168 L19.383,22.168 L19.383,29.412 L25.638,29.412 L25.638,48 Z"
+                  />
+                </svg>
+              </span>
+              <span className="opt2-text">
+                <strong>Facebook</strong>
               </span>
             </a>
           </div>
@@ -1777,7 +1758,7 @@ html{
   display:grid; grid-template-columns:1fr; gap:36px; align-items:stretch;
 }
 @media(min-width:900px){
-  .retriv-page .award-grid{grid-template-columns:1fr 1fr; gap:32px;}
+  .retriv-page .award-grid{grid-template-columns:1fr 1fr; gap:clamp(48px, 6vw, 88px);}
 }
 .retriv-page .award-item{
   position:relative; overflow:visible; cursor:default;
@@ -1799,34 +1780,30 @@ html{
 .retriv-page .award-frame{
   position:relative; z-index:1;
   display:grid;
-  grid-template-columns:clamp(54px, 15vw, 88px) minmax(0, 1fr) clamp(54px, 15vw, 88px);
+  grid-template-columns:clamp(74px, 21vw, 108px) minmax(0, 1fr) clamp(74px, 21vw, 108px);
   align-items:center;
-  gap:clamp(4px, 1.5vw, 12px);
-  width:100%; max-width:560px;
+  gap:clamp(4px, 1.5vw, 10px);
+  width:100%; max-width:620px;
 }
 @media(min-width:900px){
   .retriv-page .award-frame{
-    grid-template-columns:clamp(84px, 7.6vw, 114px) minmax(0, 1fr) clamp(84px, 7.6vw, 114px);
+    grid-template-columns:clamp(104px, 9.8vw, 134px) minmax(0, 1fr) clamp(104px, 9.8vw, 134px);
     gap:10px;
   }
 }
 
 .retriv-page .award-branch{
   position:relative;
-  height:clamp(146px, 38vw, 196px);
-  overflow:hidden;
+  width:100%;
+  aspect-ratio:138 / 282;
   pointer-events:none;
   filter:drop-shadow(0 4px 10px rgba(196,138,24,.24));
   transition:transform .42s cubic-bezier(.22,1,.36,1), filter .35s ease;
 }
-@media(min-width:900px){
-  .retriv-page .award-branch{height:clamp(184px, 16vw, 224px);}
-}
 .retriv-page .award-branch img{
-  position:absolute; top:0; height:100%; width:auto; max-width:none; display:block;
+  width:100%; height:100%; object-fit:contain; display:block;
 }
-.retriv-page .award-branch.left img{left:0;}
-.retriv-page .award-branch.right img{right:0;}
+.retriv-page .award-branch.left img{transform:scaleX(-1);}
 .retriv-page .award-item:hover .award-branch.left{
   transform:translateX(-5px) rotate(-2deg) scale(1.04);
   filter:drop-shadow(0 0 14px rgba(246,209,101,.68)) brightness(1.07);
@@ -1838,7 +1815,7 @@ html{
 
 .retriv-page .award-center{
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:8px; padding:6px 2px; min-width:0;
+  gap:6px; padding:6px 2px; min-width:0;
 }
 .retriv-page .award-divider{
   width:clamp(120px, 34vw, 210px);
@@ -1848,9 +1825,10 @@ html{
 }
 .retriv-page .award-prize{
   display:inline-block;
-  margin:4px 0 0;
-  font-size:clamp(22px, 5.8vw, 34px);
-  line-height:1.12; font-weight:800; letter-spacing:.03em;
+  margin:0;
+  padding:.26em 0 .06em;
+  font-size:clamp(20px, 5vw, 29px);
+  line-height:1.3; font-weight:800; letter-spacing:.03em;
   text-transform:uppercase;
   background:linear-gradient(110deg, #8F5B0D 0%, #D99B20 24%, #FFF1A6 46%, #C7891A 68%, #8A560B 100%);
   background-size:220% auto;
@@ -1859,7 +1837,7 @@ html{
   animation:rt-gold-shimmer 4.2s linear infinite;
 }
 @media(min-width:900px){
-  .retriv-page .award-prize{font-size:clamp(26px, 2.5vw, 36px);}
+  .retriv-page .award-prize{font-size:clamp(24px, 2.2vw, 31px);}
 }
 .retriv-page .award-item:hover .award-prize{
   animation-duration:1.8s;
@@ -1943,8 +1921,8 @@ html{
   text-transform:none; padding-bottom:0; margin-bottom:20px;
 }
 .retriv-page .follow-cta-inner p{
-  color:rgba(255,255,255,.94); font-size:clamp(17px,3.2vw,21px);
-  line-height:1.7; font-weight:400; margin-top:10px; text-wrap:pretty;
+  color:rgba(255,255,255,.94); font-size:clamp(16px,3.2vw,21px);
+  line-height:1.7; font-weight:400; margin-top:10px; text-wrap:balance;
 }
 .retriv-page .desktop-br{display:none;}
 .retriv-page .mobile-br{display:inline;}
