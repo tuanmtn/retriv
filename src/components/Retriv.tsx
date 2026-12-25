@@ -50,7 +50,7 @@ const T = {
     descTail: "hướng đến kinh tế tuần hoàn.",
     discover: "Khám phá RetriV™",
     videoLangLabel: "Chọn ngôn ngữ video",
-    connect: "Kết nối với chúng tôi",
+    connect: "Liên hệ hợp tác",
     videoTitle: "Video giới thiệu RetriV™",
     videoPending: "Video giới thiệu đang được cập nhật",
     videoBadge: "Sắp ra mắt",
@@ -116,7 +116,7 @@ const T = {
     descTail: "for a circular economy.",
     discover: "Discover RetriV™",
     videoLangLabel: "Select video language",
-    connect: "Connect with us",
+    connect: "Get in touch",
     videoTitle: "RetriV™ – Introduction Video",
     videoPending: "Introduction video pending",
     videoBadge: "Coming soon",
@@ -255,6 +255,25 @@ const TEAM_PHOTOS: ReadonlyArray<{
 
 const INDUSTRY_COUNT = INDUSTRIES.length
 const INDUSTRY_RING = [...INDUSTRIES, ...INDUSTRIES, ...INDUSTRIES]
+
+/* Thin tapered gold ornament line with central diamond (above & below award text) */
+function AwardDividerSvg() {
+  return (
+    <svg
+      className="award-divider"
+      viewBox="0 0 260 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path d="M4 6.5H116L121 8L116 9.5H4L110 8Z" fill="#D5A645" opacity=".72" />
+      <path d="M256 6.5H144L139 8L144 9.5H256L150 8Z" fill="#D5A645" opacity=".72" />
+      <path d="M40 8H116M144 8H220" stroke="#C89328" strokeWidth="1" opacity=".8" />
+      <path d="M130 1.5L136.5 8L130 14.5L123.5 8Z" fill="#D9A63A" />
+      <path d="M130 4.2L133.8 8L130 11.8L126.2 8Z" fill="#FBE393" opacity=".65" />
+    </svg>
+  )
+}
 
 /* ── Page Component ──────────────────────────────────────────────────────── */
 export default function Retriv() {
@@ -884,60 +903,60 @@ export default function Retriv() {
           <div id="awards" className="award-band reveal">
             <div className="award-grid">
               <article className="award-item">
-                <div className="award-crest">
-                  <div className="award-wreath" aria-hidden="true">
+                <div className="award-frame">
+                  <div className="award-branch left" aria-hidden="true">
                     <img
                       src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
                       alt=""
                       decoding="async"
                     />
                   </div>
-                  <div className="award-crest-inner">
-                    <div className="award-medal" aria-hidden="true">
-                      <img
-                        src={`${ASSET_BASE}/awards/medal-1.png`}
-                        alt=""
-                        decoding="async"
-                      />
-                    </div>
+                  <div className="award-center">
+                    <AwardDividerSvg />
                     <strong className="award-prize">{t.prize0}</strong>
+                    <h4>Net Zero Challenge 2025</h4>
+                    <p className="award-scope">
+                      <span className="award-scope-prefix">{t.scope0Prefix}</span>
+                      <span className="award-scope-name">
+                        <span className="award-scope-piece">{t.scope0A}</span>{" "}
+                        <span className="award-scope-piece">{t.scope0B}</span>
+                      </span>
+                    </p>
+                    <AwardDividerSvg />
                   </div>
-                </div>
-                <div className="award-meta">
-                  <h4>Net Zero Challenge 2025</h4>
-                  <p className="award-scope">
-                    <span className="award-scope-prefix">{t.scope0Prefix}</span>
-                    <span className="award-scope-name">
-                      <span className="award-scope-piece">{t.scope0A}</span>{" "}
-                      <span className="award-scope-piece">{t.scope0B}</span>
-                    </span>
-                  </p>
+                  <div className="award-branch right" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
                 </div>
               </article>
 
               <article className="award-item">
-                <div className="award-crest">
-                  <div className="award-wreath" aria-hidden="true">
+                <div className="award-frame">
+                  <div className="award-branch left" aria-hidden="true">
                     <img
                       src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
                       alt=""
                       decoding="async"
                     />
                   </div>
-                  <div className="award-crest-inner">
-                    <div className="award-medal" aria-hidden="true">
-                      <img
-                        src={`${ASSET_BASE}/awards/medal-1.png`}
-                        alt=""
-                        decoding="async"
-                      />
-                    </div>
+                  <div className="award-center">
+                    <AwardDividerSvg />
                     <strong className="award-prize">{t.prize1}</strong>
+                    <h4>ClimateLaunchpad Vietnam 2026</h4>
+                    <p className="award-scope">{t.scope1}</p>
+                    <AwardDividerSvg />
                   </div>
-                </div>
-                <div className="award-meta">
-                  <h4>ClimateLaunchpad Vietnam 2026</h4>
-                  <p className="award-scope">{t.scope1}</p>
+                  <div className="award-branch right" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-wreath-open.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
                 </div>
               </article>
             </div>
@@ -1194,6 +1213,8 @@ export default function Retriv() {
 }
 
 const RETRIV_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
 .retriv-page{
   --rt-blue:#30A5D4;
   --rt-blue-dark:#087DAD;
@@ -1208,7 +1229,7 @@ const RETRIV_CSS = `
   --rt-border:#DBEAF0;
   --rt-text:#193D5B;
   --rt-text-soft:#4E6678;
-  --rt-font: Calibri, Carlito, "Segoe UI", Tahoma, sans-serif;
+  --rt-font: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --rt-maxw: 1320px;
   --rt-gutter: 18px;
   --rt-shadow-sm: 0 4px 16px rgba(20,55,95,.08);
@@ -1255,7 +1276,7 @@ html{
 
 .retriv-page .brand-id{
   display:flex; align-items:center; gap:10px; font-size:clamp(14px,2.2vw,18px); font-weight:800;
-  letter-spacing:.08em; color:var(--rt-white); text-transform:uppercase; margin-bottom:16px; opacity:.92;
+  letter-spacing:.06em; line-height:1.5; color:var(--rt-white); text-transform:uppercase; margin-bottom:16px; opacity:.94;
 }
 .retriv-page .brand-id::before{
   content:''; width:8px; height:8px; border-radius:50%; background:var(--rt-green-accent); flex:0 0 auto;
@@ -1348,7 +1369,7 @@ html{
 }
 .retriv-page .hero h1{
   color:var(--rt-white); font-size:clamp(26px,5.2vw,46px); font-weight:800;
-  letter-spacing:-.02em; line-height:1.14; text-shadow:0 1px 4px rgba(20,55,95,.45);
+  letter-spacing:-.02em; line-height:1.24; text-shadow:0 1px 4px rgba(20,55,95,.45);
 }
 .retriv-page .hero h1 span{display:block;}
 .retriv-page .hero h1 .accent{
@@ -1554,25 +1575,26 @@ html{
   background:linear-gradient(180deg, rgba(11,40,77,.80) 0%, rgba(16,44,76,.18) 32%, transparent 62%);
 }
 .retriv-page .app-image-card .app-image-label{
-  position:absolute; z-index:2; top:20px; left:20px;
-  width:calc(100% - 34px);
+  position:absolute; z-index:2; top:20px; left:50%;
+  width:calc(100% - 28px);
+  text-align:center;
   white-space:normal; word-break:normal;
   font-size:clamp(20px, 2.5vw, 30px); font-weight:750;
   line-height:1.18; letter-spacing:-.3px; color:var(--rt-white);
   text-shadow:0 1px 6px rgba(0,0,0,.55);
-  transform-origin:top left;
-  transform:scale(.66) translateZ(0);
+  transform-origin:top center;
+  transform:translateX(-50%) scale(.66) translateZ(0);
   opacity:.92;
   transition:transform .48s cubic-bezier(.22,.61,.36,1), opacity .28s ease;
   will-change:transform, opacity;
   pointer-events:none;
 }
 .retriv-page .app-image-card.expanded .app-image-label{
-  transform:scale(1) translateZ(0);
+  transform:translateX(-50%) scale(1) translateZ(0);
   opacity:1;
 }
 .retriv-page .app-image-card.is-hidden .app-image-label{
-  transform:scale(.6) translateZ(0);
+  transform:translateX(-50%) scale(.6) translateZ(0);
   opacity:0;
   transition-duration:.18s;
 }
@@ -1693,13 +1715,13 @@ html{
   }
   .retriv-page .app-image-card.expanded{flex-grow:2.8;}
   .retriv-page .app-image-card .app-image-label{
-    top:14px; left:12px; width:138%;
+    top:14px; left:50%; width:138%;
     font-size:21px; line-height:1.18; letter-spacing:-.2px;
-    transform:scale(.62) translateZ(0);
+    transform:translateX(-50%) scale(.62) translateZ(0);
   }
   .retriv-page .app-image-card.expanded .app-image-label{
-    width:calc(100% - 24px);
-    transform:scale(1) translateZ(0);
+    width:calc(100% - 20px);
+    transform:translateX(-50%) scale(1) translateZ(0);
   }
   .retriv-page .app-navigation{padding-top:14px; gap:12px;}
 }
@@ -1718,7 +1740,11 @@ html{
   padding:68px 0;
   background:linear-gradient(125deg, #EDF7FC 0%, #F2FAF4 100%);
 }
-@media(min-width:900px){ .retriv-page .section-vision{padding:92px 0;} }
+.retriv-page .vision-copy{text-align:center;}
+@media(min-width:900px){
+  .retriv-page .section-vision{padding:92px 0;}
+  .retriv-page .vision-copy{text-align:left;}
+}
 
 .retriv-page .team-card{
   position:relative; border-radius:var(--rt-radius-card); overflow:hidden;
@@ -1745,120 +1771,110 @@ html{
 }
 
 .retriv-page .award-band{
-  margin-top:44px; border-top:1px solid #CEE4EC; padding-top:40px;
+  margin-top:44px; border-top:1px solid #CEE4EC; padding-top:44px;
 }
 .retriv-page .award-grid{
-  display:grid; grid-template-columns:1fr; gap:36px; align-items:start;
+  display:grid; grid-template-columns:1fr; gap:36px; align-items:stretch;
 }
-@media(min-width:720px){
+@media(min-width:900px){
   .retriv-page .award-grid{grid-template-columns:1fr 1fr; gap:32px;}
 }
 .retriv-page .award-item{
   position:relative; overflow:visible; cursor:default;
-  display:flex; flex-direction:column; align-items:center; text-align:center;
-  gap:14px; padding:12px 12px 16px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  padding:12px 6px;
   background:transparent; border:none; box-shadow:none;
   transition:transform .35s cubic-bezier(.22,1,.36,1);
 }
-.retriv-page .award-item:hover{transform:translateY(-4px);}
-
-.retriv-page .award-crest{
-  position:relative;
-  width:clamp(228px, 64vw, 272px);
-  aspect-ratio:498 / 319;
-  display:flex; align-items:center; justify-content:center;
-}
-@media(min-width:720px){
-  .retriv-page .award-crest{width:clamp(256px, 26vw, 310px);}
-}
-.retriv-page .award-crest::before{
-  content:''; position:absolute; inset:-18px; z-index:0; pointer-events:none;
+.retriv-page .award-item::before{
+  content:''; position:absolute; inset:-10px; z-index:0; pointer-events:none;
   border-radius:50%;
-  background:radial-gradient(ellipse at 50% 48%, rgba(255,233,138,.44) 0%, rgba(246,209,101,.16) 40%, rgba(246,209,101,0) 72%);
-  opacity:0; transform:scale(.76);
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,233,138,.40) 0%, rgba(246,209,101,.14) 42%, rgba(246,209,101,0) 72%);
+  opacity:0; transform:scale(.82);
   transition:opacity .42s ease, transform .45s cubic-bezier(.22,1,.36,1);
 }
-.retriv-page .award-item:hover .award-crest::before{opacity:1; transform:scale(1.1);}
+.retriv-page .award-item:hover{transform:translateY(-4px);}
+.retriv-page .award-item:hover::before{opacity:1; transform:scale(1.06);}
 
-.retriv-page .award-wreath{
-  position:absolute; inset:0; z-index:1; pointer-events:none;
-  filter:drop-shadow(0 4px 10px rgba(196,138,24,.26));
+.retriv-page .award-frame{
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns:clamp(54px, 15vw, 88px) minmax(0, 1fr) clamp(54px, 15vw, 88px);
+  align-items:center;
+  gap:clamp(4px, 1.5vw, 12px);
+  width:100%; max-width:560px;
+}
+@media(min-width:900px){
+  .retriv-page .award-frame{
+    grid-template-columns:clamp(84px, 7.6vw, 114px) minmax(0, 1fr) clamp(84px, 7.6vw, 114px);
+    gap:10px;
+  }
+}
+
+.retriv-page .award-branch{
+  position:relative;
+  height:clamp(146px, 38vw, 196px);
+  overflow:hidden;
+  pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(196,138,24,.24));
   transition:transform .42s cubic-bezier(.22,1,.36,1), filter .35s ease;
 }
-.retriv-page .award-wreath img{width:100%; height:100%; object-fit:contain; display:block;}
-.retriv-page .award-wreath::after{
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(110deg, transparent 26%, rgba(255,248,200,.56) 47%, rgba(255,232,140,.30) 53%, transparent 74%);
-  background-size:240% 100%;
-  -webkit-mask:url('${ASSET_BASE}/awards/laurel-wreath-open.png') center/contain no-repeat;
-  mask:url('${ASSET_BASE}/awards/laurel-wreath-open.png') center/contain no-repeat;
-  animation:rt-asset-shine 4.2s linear infinite;
+@media(min-width:900px){
+  .retriv-page .award-branch{height:clamp(184px, 16vw, 224px);}
 }
-.retriv-page .award-item:hover .award-wreath{
-  transform:scale(1.055);
-  filter:drop-shadow(0 0 16px rgba(246,209,101,.72)) brightness(1.07);
+.retriv-page .award-branch img{
+  position:absolute; top:0; height:100%; width:auto; max-width:none; display:block;
 }
-.retriv-page .award-item:hover .award-wreath::after{animation-duration:1.8s;}
+.retriv-page .award-branch.left img{left:0;}
+.retriv-page .award-branch.right img{right:0;}
+.retriv-page .award-item:hover .award-branch.left{
+  transform:translateX(-5px) rotate(-2deg) scale(1.04);
+  filter:drop-shadow(0 0 14px rgba(246,209,101,.68)) brightness(1.07);
+}
+.retriv-page .award-item:hover .award-branch.right{
+  transform:translateX(5px) rotate(2deg) scale(1.04);
+  filter:drop-shadow(0 0 14px rgba(246,209,101,.68)) brightness(1.07);
+}
 
-.retriv-page .award-crest-inner{
-  position:relative; z-index:2;
+.retriv-page .award-center{
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:6px; width:56%; margin-top:2%;
+  gap:8px; padding:6px 2px; min-width:0;
 }
-.retriv-page .award-medal{
-  position:relative;
-  width:clamp(42px, 12vw, 52px);
-  aspect-ratio:400 / 540;
-  filter:drop-shadow(0 5px 12px rgba(182,126,18,.32));
-  transition:transform .4s cubic-bezier(.22,1,.36,1), filter .35s ease;
+.retriv-page .award-divider{
+  width:clamp(120px, 34vw, 210px);
+  height:14px;
+  display:block;
+  flex:0 0 auto;
 }
-@media(min-width:720px){
-  .retriv-page .award-medal{width:clamp(46px, 4.6vw, 56px);}
-}
-.retriv-page .award-medal img{width:100%; height:100%; object-fit:contain; display:block;}
-.retriv-page .award-medal::after{
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(110deg, transparent 26%, rgba(255,248,200,.45) 47%, rgba(255,232,140,.22) 53%, transparent 74%);
-  background-size:240% 100%;
-  -webkit-mask:url('${ASSET_BASE}/awards/medal-1.png') center/contain no-repeat;
-  mask:url('${ASSET_BASE}/awards/medal-1.png') center/contain no-repeat;
-  animation:rt-asset-shine 4.2s linear infinite;
-}
-.retriv-page .award-item:hover .award-medal{
-  transform:translateY(-3px) scale(1.07);
-  filter:drop-shadow(0 0 18px rgba(252,216,96,.82)) brightness(1.06);
-}
-.retriv-page .award-item:hover .award-medal::after{animation-duration:1.8s;}
-
 .retriv-page .award-prize{
   display:inline-block;
-  margin-bottom:0;
-  font-size:clamp(18px, 4.8vw, 22px);
-  line-height:1.15; font-weight:800; letter-spacing:.01em;
+  margin:4px 0 0;
+  font-size:clamp(22px, 5.8vw, 34px);
+  line-height:1.12; font-weight:800; letter-spacing:.03em;
+  text-transform:uppercase;
   background:linear-gradient(110deg, #8F5B0D 0%, #D99B20 24%, #FFF1A6 46%, #C7891A 68%, #8A560B 100%);
   background-size:220% auto;
   -webkit-background-clip:text; background-clip:text;
   color:transparent;
   animation:rt-gold-shimmer 4.2s linear infinite;
 }
-@media(min-width:720px){
-  .retriv-page .award-prize{font-size:clamp(20px, 2vw, 24px);}
+@media(min-width:900px){
+  .retriv-page .award-prize{font-size:clamp(26px, 2.5vw, 36px);}
 }
 .retriv-page .award-item:hover .award-prize{
   animation-duration:1.8s;
-  filter:drop-shadow(0 0 12px rgba(252,216,96,.65));
+  filter:drop-shadow(0 0 12px rgba(252,216,96,.62));
 }
-
-.retriv-page .award-meta{
-  max-width:380px;
+.retriv-page .award-center h4{
+  font-size:clamp(16px, 4vw, 22px); margin:2px 0 4px; color:var(--rt-blue); font-weight:800; line-height:1.25;
 }
-.retriv-page .award-meta h4{
-  font-size:clamp(19px, 4.6vw, 23px); margin:0 0 6px; color:var(--rt-blue); font-weight:800; line-height:1.25;
+@media(min-width:900px){
+  .retriv-page .award-center h4{font-size:clamp(17px, 1.7vw, 22px);}
 }
-@media(min-width:720px){
-  .retriv-page .award-meta h4{font-size:clamp(20px, 2.1vw, 24px);}
+.retriv-page .award-scope{
+  font-size:clamp(12.5px, 3.1vw, 15px); line-height:1.48; color:#233d52; font-weight:500;
+  margin-bottom:4px;
 }
-.retriv-page .award-scope{font-size:14.5px; line-height:1.5; color:var(--rt-text-soft);}
 .retriv-page .award-scope-prefix,
 .retriv-page .award-scope-name{display:block;}
 .retriv-page .award-scope-piece{white-space:nowrap;}
@@ -1867,13 +1883,7 @@ html{
   0%{background-position:200% center;}
   100%{background-position:-20% center;}
 }
-@keyframes rt-asset-shine{
-  0%{background-position:220% 0;}
-  100%{background-position:-40% 0;}
-}
 @media (prefers-reduced-motion: reduce){
-  .retriv-page .award-wreath::after,
-  .retriv-page .award-medal::after,
   .retriv-page .award-prize{animation:none;}
 }
 
@@ -1949,18 +1959,17 @@ html{
 .retriv-page .follow-cta-glow{
   position:relative;
   overflow:hidden;
-  background:#0f3456;
+  background-color:var(--rt-blue);
 }
 .retriv-page .follow-cta-glow::before{
   content:'';
   position:absolute; inset:0; z-index:0; pointer-events:none;
-  background:url('/ecosystem-vnf/img/bg_01.png') center/cover no-repeat;
-  opacity:.75;
+  background:url('${HERO_BG_URL}') center 58%/cover no-repeat;
 }
 .retriv-page .follow-cta-glow::after{
   content:'';
   position:absolute; inset:0; z-index:1; pointer-events:none;
-  background:linear-gradient(135deg, rgba(30,92,166,.78), rgba(23,73,127,.85));
+  background:linear-gradient(125deg, rgba(22,74,120,.82) 0%, rgba(8,125,166,.80) 52%, rgba(48,165,212,.84) 100%);
 }
 .retriv-page .follow-cta-glow .wrap{position:relative; z-index:3;}
 
