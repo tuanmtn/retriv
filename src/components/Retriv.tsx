@@ -300,6 +300,7 @@ export default function Retriv() {
   const [industryPaused, setIndustryPaused] = useState(false)
   const [industryHoveredIdx, setIndustryHoveredIdx] = useState<number | null>(null)
   const [teamIndex, setTeamIndex] = useState(0)
+  const [teamDirection, setTeamDirection] = useState<"next" | "prev">("next")
   const [teamPaused, setTeamPaused] = useState(false)
   const [teamDragging, setTeamDragging] = useState(false)
   const [videoLoading, setVideoLoading] = useState(true)
@@ -644,6 +645,7 @@ export default function Retriv() {
   stepIndustryRef.current = stepIndustry
 
   const stepTeam = (delta: number) => {
+    setTeamDirection(delta < 0 ? "prev" : "next")
     setTeamIndex((prev) => (prev + delta + TEAM_PHOTOS.length) % TEAM_PHOTOS.length)
   }
 
@@ -730,6 +732,7 @@ export default function Retriv() {
     if (mql.matches) return
     const id = window.setInterval(() => {
       if (teamSectionVisibleRef.current && !document.hidden) {
+        setTeamDirection("next")
         setTeamIndex((prev) => (prev + 1) % TEAM_PHOTOS.length)
       }
     }, 5000)
@@ -1072,7 +1075,7 @@ export default function Retriv() {
           >
             <img
               key={teamIndex}
-              className="rt-fade-in"
+              className={teamDirection === "prev" ? "rt-slide-prev" : "rt-slide-next"}
               src={currentTeam.image}
               alt={currentTeam.title[lang]}
               draggable={false}
@@ -2058,6 +2061,10 @@ html{
 .retriv-page .reveal.in{opacity:1; transform:translateY(0);}
 .retriv-page .rt-fade-in{animation:rt-fade .4s cubic-bezier(.2,.8,.2,1) both;}
 @keyframes rt-fade{ from{opacity:.55; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+.retriv-page .rt-slide-next{animation:rt-slide-in-right .42s cubic-bezier(.22,.61,.36,1) both;}
+.retriv-page .rt-slide-prev{animation:rt-slide-in-left .42s cubic-bezier(.22,.61,.36,1) both;}
+@keyframes rt-slide-in-right{ from{opacity:.55; transform:translateX(28px);} to{opacity:1; transform:translateX(0);} }
+@keyframes rt-slide-in-left{ from{opacity:.55; transform:translateX(-28px);} to{opacity:1; transform:translateX(0);} }
 
 /* ===== TWO-COLUMN SECTIONS (ABOUT & VISION) ===== */
 .retriv-page .section-about{padding:68px 0; background:var(--rt-white);}
@@ -2672,6 +2679,6 @@ html{
 
 @media (prefers-reduced-motion: reduce){
   .retriv-page .reveal{opacity:1; transform:none; transition:none;}
-  .retriv-page .rt-fade-in, .retriv-page .back-to-top, .retriv-page .award-copy strong, .retriv-page .rt-sparkle{animation:none;}
+  .retriv-page .rt-fade-in, .retriv-page .rt-slide-next, .retriv-page .rt-slide-prev, .retriv-page .back-to-top, .retriv-page .award-copy strong, .retriv-page .rt-sparkle{animation:none;}
 }
 `
