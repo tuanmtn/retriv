@@ -192,15 +192,6 @@ const INDUSTRIES: ReadonlyArray<{
   label: Record<Lang, string>
 }> = [
   {
-    key: "slaughter",
-    group: "mix",
-    image: `${ASSET_BASE}/industry-slaughter.webp`,
-    label: {
-      vi: "Giết mổ động\u00A0vật",
-      en: "Slaughter house",
-    },
-  },
-  {
     key: "surimi",
     group: "protein",
     image: `${ASSET_BASE}/industry-surimi.webp`,
@@ -219,6 +210,15 @@ const INDUSTRIES: ReadonlyArray<{
     label: { vi: "Thủy sản", en: "Seafood" },
   },
   {
+    key: "rendering",
+    group: "mix",
+    image: `${ASSET_BASE}/industry-rendering.jpg`,
+    label: {
+      vi: "Chế biến phụ\u00A0phẩm động\u00A0vật",
+      en: "Rendering",
+    },
+  },
+  {
     key: "wetpetfood",
     group: "protein",
     image: `${ASSET_BASE}/industry-wetpetfood.jpg`,
@@ -228,12 +228,12 @@ const INDUSTRIES: ReadonlyArray<{
     },
   },
   {
-    key: "rendering",
+    key: "slaughter",
     group: "mix",
-    image: `${ASSET_BASE}/industry-rendering.jpg`,
+    image: `${ASSET_BASE}/industry-slaughter.webp`,
     label: {
-      vi: "Chế biến phụ\u00A0phẩm động\u00A0vật",
-      en: "Rendering",
+      vi: "Giết mổ động\u00A0vật",
+      en: "Slaughter house",
     },
   },
   {
