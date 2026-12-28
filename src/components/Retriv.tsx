@@ -196,7 +196,7 @@ const INDUSTRIES: ReadonlyArray<{
     group: "mix",
     image: `${ASSET_BASE}/industry-slaughter.webp`,
     label: {
-      vi: "Giết mổ gia\u00A0súc, gia\u00A0cầm",
+      vi: "Giết mổ động\u00A0vật",
       en: "Meat & poultry\u00A0slaughter",
     },
   },
@@ -204,13 +204,13 @@ const INDUSTRIES: ReadonlyArray<{
     key: "surimi",
     group: "protein",
     image: `${ASSET_BASE}/industry-surimi.webp`,
-    label: { vi: "Surimi", en: "Surimi" },
+    label: { vi: "Chả cá", en: "Surimi" },
   },
   {
     key: "tempura",
     group: "protein",
     image: `${ASSET_BASE}/industry-tempura.webp`,
-    label: { vi: "Tempura", en: "Tempura" },
+    label: { vi: "Tôm lăn bột", en: "Tempura" },
   },
   {
     key: "seafood",
@@ -258,7 +258,7 @@ const INDUSTRIES: ReadonlyArray<{
     key: "chocolate",
     group: "lipid",
     image: `${ASSET_BASE}/industry-chocolate.webp`,
-    label: { vi: "Chocolate", en: "Chocolate" },
+    label: { vi: "Sô-cô-la", en: "Chocolate" },
   },
 ]
 
