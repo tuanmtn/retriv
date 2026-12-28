@@ -73,6 +73,8 @@ const T = {
     loopAlt: "Vòng tuần hoàn thu hồi dinh dưỡng – bản tiếng Việt",
     appEyebrow: "LĨNH VỰC ỨNG DỤNG",
     appTitle: "Lĩnh vực ứng dụng",
+    appLead:
+      "RetriV™ hướng đến các dòng thải giàu dinh dưỡng từ nhiều ngành sản xuất và chế biến.",
     streamHeading: "Dòng thải",
     industryHeading: "Ứng dụng tiềm năng",
     protein: "Đạm",
@@ -139,6 +141,8 @@ const T = {
     loopAlt: "Nutrient recovery loop – English version",
     appEyebrow: "APPLICATIONS",
     appTitle: "Applications",
+    appLead:
+      "RetriV™ targets nutrient-rich wastewater from various manufacturing and processing industries.",
     streamHeading: "Waste streams",
     industryHeading: "Potential applications",
     protein: "Protein",
@@ -188,6 +192,15 @@ const INDUSTRIES: ReadonlyArray<{
   label: Record<Lang, string>
 }> = [
   {
+    key: "slaughter",
+    group: "mix",
+    image: `${ASSET_BASE}/industry-slaughter.webp`,
+    label: {
+      vi: "Giết mổ gia\u00A0súc, gia\u00A0cầm",
+      en: "Meat & poultry\u00A0slaughter",
+    },
+  },
+  {
     key: "surimi",
     group: "protein",
     image: `${ASSET_BASE}/industry-surimi.webp`,
@@ -206,12 +219,21 @@ const INDUSTRIES: ReadonlyArray<{
     label: { vi: "Thủy sản", en: "Seafood" },
   },
   {
-    key: "slaughter",
-    group: "mix",
-    image: `${ASSET_BASE}/industry-slaughter.webp`,
+    key: "wetpetfood",
+    group: "protein",
+    image: `${ASSET_BASE}/industry-wetpetfood.jpg`,
     label: {
-      vi: "Giết mổ gia\u00A0súc, gia\u00A0cầm",
-      en: "Meat & poultry\u00A0slaughter",
+      vi: "Thức ăn ướt cho thú\u00A0cưng",
+      en: "Wet Pet Food",
+    },
+  },
+  {
+    key: "rendering",
+    group: "mix",
+    image: `${ASSET_BASE}/industry-rendering.jpg`,
+    label: {
+      vi: "Chế biến phụ\u00A0phẩm động\u00A0vật",
+      en: "Rendering",
     },
   },
   {
@@ -1026,11 +1048,137 @@ export default function Retriv() {
         </div>
       </section>
 
-      {/* ============ APPLICATIONS (V14.1 sliding 3-card expandable rail) ============ */}
+      {/* ============ VISION, TEAM & AWARDS ============ */}
+      <section id="vision" className="section-vision">
+        <div className="wrap two-col two-col--reverse">
+          <div className="vision-copy reveal">
+            <h2>{t.visionTitle}</h2>
+            <p className="body-copy">{t.visionText}</p>
+          </div>
+
+          <div
+            ref={teamCarouselRef}
+            className="team-card reveal"
+            data-dragging={teamDragging ? "true" : undefined}
+            onMouseEnter={() => setTeamPaused(true)}
+            onMouseLeave={() => setTeamPaused(false)}
+            onFocus={() => setTeamPaused(true)}
+            onBlur={() => setTeamPaused(false)}
+            onPointerDown={handleTeamPointerDown}
+            onPointerUp={handleTeamPointerEnd}
+            onPointerCancel={handleTeamPointerEnd}
+          >
+            <img
+              key={teamIndex}
+              className="rt-fade-in"
+              src={currentTeam.image}
+              alt={currentTeam.title[lang]}
+              draggable={false}
+            />
+            <button
+              type="button"
+              className="team-arrow prev"
+              aria-label={t.prevPhoto}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={() => stepTeam(-1)}
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="team-arrow next"
+              aria-label={t.nextPhoto}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={() => stepTeam(1)}
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        {/* Awards band */}
+        <div className="wrap">
+          <div id="awards" className="award-band reveal">
+            <div className="award-grid">
+              <article className="award-item">
+                <div className="award-frame">
+                  <div className="award-branch left" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="award-center">
+                    <AwardDividerSvg />
+                    <strong className="award-prize">{t.prize0}</strong>
+                    <h4>Net Zero Challenge 2025</h4>
+                    <p className="award-scope">
+                      <span className="award-scope-prefix">{t.scope0Prefix}</span>
+                      <span className="award-scope-name">
+                        <span className="award-scope-piece">{t.scope0A}</span>{" "}
+                        <span className="award-scope-piece">{t.scope0B}</span>
+                      </span>
+                    </p>
+                    <AwardDividerSvg />
+                  </div>
+                  <div className="award-branch right" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </article>
+
+              <article className="award-item">
+                <div className="award-frame">
+                  <div className="award-branch left" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                  <div className="award-center">
+                    <AwardDividerSvg />
+                    <strong className="award-prize">{t.prize1}</strong>
+                    <h4>ClimateLaunchpad Vietnam 2026</h4>
+                    <p className="award-scope">
+                      {t.scope1.includes("\n") ? (
+                        <>
+                          <span className="award-scope-prefix">{t.scope1.split("\n")[0]}</span>
+                          <span className="award-scope-name">{t.scope1.split("\n")[1]}</span>
+                        </>
+                      ) : (
+                        t.scope1
+                      )}
+                    </p>
+                    <AwardDividerSvg />
+                  </div>
+                  <div className="award-branch right" aria-hidden="true">
+                    <img
+                      src={`${ASSET_BASE}/awards/laurel-right.png`}
+                      alt=""
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ APPLICATIONS (V15 sliding expandable rail) ============ */}
       <section id="applications" className="section-apps">
         <div className="wrap">
           <div className="section-head reveal">
             <h2>{t.appTitle}</h2>
+            <p className="app-lead">{t.appLead}</p>
           </div>
 
           <div
@@ -1198,131 +1346,6 @@ export default function Retriv() {
                 />
               </svg>
             </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ VISION, TEAM & AWARDS ============ */}
-      <section id="vision" className="section-vision">
-        <div className="wrap two-col two-col--reverse">
-          <div className="vision-copy reveal">
-            <h2>{t.visionTitle}</h2>
-            <p className="body-copy">{t.visionText}</p>
-          </div>
-
-          <div
-            ref={teamCarouselRef}
-            className="team-card reveal"
-            data-dragging={teamDragging ? "true" : undefined}
-            onMouseEnter={() => setTeamPaused(true)}
-            onMouseLeave={() => setTeamPaused(false)}
-            onFocus={() => setTeamPaused(true)}
-            onBlur={() => setTeamPaused(false)}
-            onPointerDown={handleTeamPointerDown}
-            onPointerUp={handleTeamPointerEnd}
-            onPointerCancel={handleTeamPointerEnd}
-          >
-            <img
-              key={teamIndex}
-              className="rt-fade-in"
-              src={currentTeam.image}
-              alt={currentTeam.title[lang]}
-              draggable={false}
-            />
-            <button
-              type="button"
-              className="team-arrow prev"
-              aria-label={t.prevPhoto}
-              onPointerDown={(e) => e.stopPropagation()}
-              onPointerUp={(e) => e.stopPropagation()}
-              onClick={() => stepTeam(-1)}
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="team-arrow next"
-              aria-label={t.nextPhoto}
-              onPointerDown={(e) => e.stopPropagation()}
-              onPointerUp={(e) => e.stopPropagation()}
-              onClick={() => stepTeam(1)}
-            >
-              ›
-            </button>
-          </div>
-        </div>
-
-        {/* Awards band */}
-        <div className="wrap">
-          <div id="awards" className="award-band reveal">
-            <div className="award-grid">
-              <article className="award-item">
-                <div className="award-frame">
-                  <div className="award-branch left" aria-hidden="true">
-                    <img
-                      src={`${ASSET_BASE}/awards/laurel-right.png`}
-                      alt=""
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="award-center">
-                    <AwardDividerSvg />
-                    <strong className="award-prize">{t.prize0}</strong>
-                    <h4>Net Zero Challenge 2025</h4>
-                    <p className="award-scope">
-                      <span className="award-scope-prefix">{t.scope0Prefix}</span>
-                      <span className="award-scope-name">
-                        <span className="award-scope-piece">{t.scope0A}</span>{" "}
-                        <span className="award-scope-piece">{t.scope0B}</span>
-                      </span>
-                    </p>
-                    <AwardDividerSvg />
-                  </div>
-                  <div className="award-branch right" aria-hidden="true">
-                    <img
-                      src={`${ASSET_BASE}/awards/laurel-right.png`}
-                      alt=""
-                      decoding="async"
-                    />
-                  </div>
-                </div>
-              </article>
-
-              <article className="award-item">
-                <div className="award-frame">
-                  <div className="award-branch left" aria-hidden="true">
-                    <img
-                      src={`${ASSET_BASE}/awards/laurel-right.png`}
-                      alt=""
-                      decoding="async"
-                    />
-                  </div>
-                  <div className="award-center">
-                    <AwardDividerSvg />
-                    <strong className="award-prize">{t.prize1}</strong>
-                    <h4>ClimateLaunchpad Vietnam 2026</h4>
-                    <p className="award-scope">
-                      {t.scope1.includes("\n") ? (
-                        <>
-                          <span className="award-scope-prefix">{t.scope1.split("\n")[0]}</span>
-                          <span className="award-scope-name">{t.scope1.split("\n")[1]}</span>
-                        </>
-                      ) : (
-                        t.scope1
-                      )}
-                    </p>
-                    <AwardDividerSvg />
-                  </div>
-                  <div className="award-branch right" aria-hidden="true">
-                    <img
-                      src={`${ASSET_BASE}/awards/laurel-right.png`}
-                      alt=""
-                      decoding="async"
-                    />
-                  </div>
-                </div>
-              </article>
-            </div>
           </div>
         </div>
       </section>
@@ -2020,7 +2043,11 @@ html{
   .retriv-page .hero .lead{font-size:18.5px;}
 }
 @media(min-width:960px){
-  .retriv-page .hero{padding:96px 0 84px;}
+  .retriv-page .hero{
+    min-height:calc(100dvh - 93px);
+    display:flex; align-items:center;
+    padding:72px 0;
+  }
   .retriv-page .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center;}
 }
 
@@ -2052,19 +2079,33 @@ html{
 
 /* ===== APPLICATIONS SECTION (V14.1 sliding 3-card expandable rail) ===== */
 .retriv-page .section-apps{
-  padding:40px 0 56px; background:var(--rt-light);
+  padding:36px 0 48px; background:var(--rt-light);
   border-top:1px solid var(--rt-border); border-bottom:1px solid var(--rt-border);
 }
-.retriv-page .section-apps .section-head{margin:0 auto 40px; text-align:center;}
+.retriv-page .section-apps .section-head{margin:0 auto 28px; max-width:none; text-align:center;}
+.retriv-page .section-apps .app-lead{
+  margin:12px auto 0; max-width:580px;
+  font-size:clamp(14px, 1.8vw, 16px); line-height:1.6;
+  color:var(--rt-text-soft); text-wrap:balance;
+}
+@media(min-width:900px){
+  .retriv-page .section-apps .app-lead{max-width:none; white-space:nowrap;}
+}
 @media(min-width:720px){
-  .retriv-page .section-apps{padding:56px 0 76px;}
-  .retriv-page .section-apps .section-head{margin-bottom:44px;}
+  .retriv-page .section-apps{
+    min-height:100dvh;
+    display:flex; align-items:center;
+    padding:clamp(32px, 5dvh, 56px) 0;
+  }
+  .retriv-page .section-apps .section-head{
+    margin-bottom:clamp(24px, 3.8dvh, 42px);
+  }
 }
 
 .retriv-page .app-expand{
   --app-gap:13px;
   display:flex; width:100%;
-  height:clamp(280px, 37vw, 510px);
+  height:clamp(300px, min(37vw, 64dvh), 540px);
   overflow:hidden; align-items:stretch; isolation:isolate;
   touch-action:pan-y;
 }
@@ -2110,32 +2151,34 @@ html{
   background:linear-gradient(180deg, rgba(11,40,77,.80) 0%, rgba(16,44,76,.18) 32%, transparent 62%);
 }
 .retriv-page .app-image-card .app-image-label{
-  position:absolute; z-index:2; top:20px; left:14px; right:14px;
+  position:absolute; z-index:2; top:20px; left:50%;
+  width:260px; margin-left:-130px;
   text-align:center;
   text-wrap:balance;
   white-space:normal; word-break:normal;
-  font-size:clamp(20px, 2.5vw, 30px); font-weight:750;
-  line-height:1.18; letter-spacing:-.3px; color:var(--rt-white);
+  font-size:24px; font-weight:750;
+  line-height:1.24; letter-spacing:-.25px; color:var(--rt-white);
   text-shadow:0 1px 6px rgba(0,0,0,.55);
   transform-origin:top center;
-  transform:scale(.8) translateZ(0);
-  opacity:.95;
-  transition:transform .48s cubic-bezier(.22,.61,.36,1), opacity .28s ease;
+  transform:scale(.92) translateZ(0);
+  opacity:.96;
+  transition:transform .44s cubic-bezier(.22,.61,.36,1), opacity .2s ease;
   will-change:transform, opacity;
   pointer-events:none;
 }
 .retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
-  transform:scale(.62) translateZ(0);
-  opacity:.85;
+  transform:scale(.82) translateZ(0);
+  opacity:0;
+  transition-duration:.15s;
 }
 .retriv-page .app-image-card.expanded .app-image-label{
-  transform:scale(1) translateZ(0);
+  transform:scale(1.14) translateZ(0);
   opacity:1;
 }
 .retriv-page .app-image-card.is-hidden .app-image-label{
-  transform:scale(.8) translateZ(0);
+  transform:scale(.92) translateZ(0);
   opacity:0;
-  transition-duration:.18s;
+  transition-duration:.14s;
 }
 .retriv-page .app-image-card:focus-visible{
   outline:3px solid var(--rt-blue); outline-offset:-3px;
@@ -2234,10 +2277,17 @@ html{
   .retriv-page .app-expand-wrap{padding:0 58px;}
   .retriv-page .app-side-btn{width:44px; height:44px;}
   .retriv-page .app-side-btn svg{width:15px; height:26px;}
+  .retriv-page .app-image-card .app-image-label{
+    width:200px; margin-left:-100px; font-size:20px;
+    transform:scale(.9) translateZ(0);
+  }
+  .retriv-page .app-image-card.expanded .app-image-label{
+    transform:scale(1.12) translateZ(0);
+  }
 }
 
 @media(max-width:700px){
-  .retriv-page .section-apps .section-head{margin-bottom:32px;}
+  .retriv-page .section-apps .section-head{margin-bottom:24px;}
   .retriv-page .app-expand-wrap{padding:0;}
   .retriv-page .app-side-btn{display:none;}
   .retriv-page .app-nav-btn{display:grid;}
@@ -2254,20 +2304,20 @@ html{
   }
   .retriv-page .app-image-card.expanded{flex-grow:2.8;}
   .retriv-page .app-image-card .app-image-label{
-    top:14px; left:8px; right:8px;
-    font-size:21px; line-height:1.18; letter-spacing:-.2px;
-    transform:scale(.78) translateZ(0);
+    top:14px; left:50%; width:156px; margin-left:-78px;
+    font-size:18px; line-height:1.22; letter-spacing:-.2px;
+    transform:scale(.88) translateZ(0);
   }
   .retriv-page .app-expand.has-hover .app-image-card:not(.expanded) .app-image-label{
-    left:4px; right:4px;
-    transform:scale(.58) translateZ(0);
+    transform:scale(.76) translateZ(0);
+    opacity:0;
   }
   .retriv-page .app-image-card.expanded .app-image-label{
-    left:10px; right:10px;
-    transform:scale(1) translateZ(0);
+    transform:scale(1.12) translateZ(0);
+    opacity:1;
   }
   .retriv-page .app-image-card.is-hidden .app-image-label{
-    transform:scale(.78) translateZ(0);
+    transform:scale(.88) translateZ(0);
     opacity:0;
   }
   .retriv-page .app-navigation{padding-top:14px; gap:12px;}
