@@ -243,12 +243,6 @@ const INDUSTRIES: ReadonlyArray<{
     label: { vi: "Sữa", en: "Dairy" },
   },
   {
-    key: "coconut",
-    group: "lipid",
-    image: `${ASSET_BASE}/industry-coconut.webp`,
-    label: { vi: "Dầu dừa", en: "Coconut oil" },
-  },
-  {
     key: "vegetable",
     group: "lipid",
     image: `${ASSET_BASE}/industry-vegetable.webp`,
