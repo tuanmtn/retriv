@@ -601,25 +601,33 @@ export default function Retriv() {
     else if (visibleStart >= INDUSTRY_COUNT * 2) shift = -INDUSTRY_COUNT
     if (!shift) return
 
-    let raf1 = 0
-    let raf2 = 0
     const timer = window.setTimeout(() => {
       setRingNoTransition(true)
       setIndustryIndex((prev) => prev + shift)
       setVisibleStart((prev) => prev + shift)
-      raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => {
-          setRingNoTransition(false)
-        })
-      })
+      setIndustryHoveredIdx((prev) => (prev === null ? null : prev + shift))
     }, 520)
 
     return () => {
       window.clearTimeout(timer)
+    }
+  }, [visibleStart])
+
+  /* Re-enable transitions on the next painted frame after silent ring re-center */
+  useEffect(() => {
+    if (!ringNoTransition) return
+    let raf1 = 0
+    let raf2 = 0
+    raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setRingNoTransition(false)
+      })
+    })
+    return () => {
       window.cancelAnimationFrame(raf1)
       window.cancelAnimationFrame(raf2)
     }
-  }, [visibleStart])
+  }, [ringNoTransition])
 
   const stepIndustry = (delta: number, manual = true) => {
     const maxStart = INDUSTRY_RING.length - visibleCountRef.current
@@ -720,12 +728,12 @@ export default function Retriv() {
     if (teamPaused || teamDragging) return
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
     if (mql.matches) return
-    const id = window.setTimeout(() => {
+    const id = window.setInterval(() => {
       if (teamSectionVisibleRef.current && !document.hidden) {
         setTeamIndex((prev) => (prev + 1) % TEAM_PHOTOS.length)
       }
     }, 5000)
-    return () => window.clearTimeout(id)
+    return () => window.clearInterval(id)
   }, [teamPaused, teamDragging, teamIndex])
 
   /* Reveal animations and back-to-top button (mirrors EcosystemVnf) */
