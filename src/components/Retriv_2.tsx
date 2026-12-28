@@ -188,71 +188,94 @@ const T = {
 const INDUSTRIES: ReadonlyArray<{
   key: string
   group: StreamId
+  sector: Record<Lang, string>
   image: string
   label: Record<Lang, string>
 }> = [
   {
-    key: "food-processing",
+    key: "seafood-frozen",
     group: "protein",
-    image: `${ASSET_BASE}/industry-tempura.webp`,
-    label: {
-      vi: "Chế biến\nthực\u00A0phẩm",
-      en: "Food\nprocessing",
-    },
-  },
-  {
-    key: "seafood-processing",
-    group: "protein",
+    sector: { vi: "Thủy sản", en: "Seafood" },
     image: `${ASSET_BASE}/industry-seafood.webp`,
     label: {
-      vi: "Chế biến\nthủy\u00A0hải\u00A0sản",
-      en: "Seafood\nprocessing",
+      vi: "Thủy\u00A0sản\nsơ\u00A0chế\u00A0/\u00A0đông\u00A0lạnh",
+      en: "Fresh & frozen\nseafood",
     },
   },
   {
-    key: "meat-rendering",
+    key: "surimi",
+    group: "protein",
+    sector: { vi: "Thủy sản", en: "Seafood" },
+    image: `${ASSET_BASE}/industry-surimi.webp`,
+    label: { vi: "Chả cá", en: "Surimi" },
+  },
+  {
+    key: "tempura",
+    group: "protein",
+    sector: { vi: "Thủy sản", en: "Seafood" },
+    image: `${ASSET_BASE}/industry-tempura.webp`,
+    label: { vi: "Tôm tẩm bột", en: "Tempura" },
+  },
+  {
+    key: "slaughter",
     group: "mix",
+    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    image: `${ASSET_BASE}/industry-slaughter.webp`,
+    label: {
+      vi: "Giết mổ &\nchế biến thịt",
+      en: "Slaughter &\nmeat processing",
+    },
+  },
+  {
+    key: "rendering",
+    group: "mix",
+    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
     image: `${ASSET_BASE}/industry-rendering.jpg`,
     label: {
-      vi: "Chế biến thịt &\nphụ\u00A0phẩm động\u00A0vật",
-      en: "Meat &\nby-products",
+      vi: "Chế biến phụ\u00A0phẩm\nđộng\u00A0vật",
+      en: "Rendering",
     },
   },
   {
-    key: "pet-food",
+    key: "wetpetfood",
     group: "protein",
+    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
     image: `${ASSET_BASE}/industry-wetpetfood.jpg`,
     label: {
-      vi: "Sản\u00A0xuất\nthức\u00A0ăn\u00A0thú\u00A0cưng",
-      en: "Pet food\nproduction",
+      vi: "Thức ăn ướt\ncho thú\u00A0cưng",
+      en: "Wet Pet Food",
     },
   },
   {
-    key: "vegetable-oil",
+    key: "vegetable",
     group: "lipid",
+    sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
     image: `${ASSET_BASE}/industry-vegetable.webp`,
-    label: {
-      vi: "Sản\u00A0xuất\ndầu\u00A0mỡ\u00A0thực\u00A0vật",
-      en: "Vegetable oil\nproduction",
-    },
+    label: { vi: "Dầu thực vật", en: "Vegetable oil" },
   },
   {
-    key: "confectionery-cocoa",
+    key: "coconut",
     group: "lipid",
-    image: `${ASSET_BASE}/industry-chocolate.webp`,
-    label: {
-      vi: "Sản\u00A0xuất\nbánh\u00A0kẹo\u00A0&\u00A0cacao",
-      en: "Confectionery\n& cocoa",
-    },
+    sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
+    image: `${ASSET_BASE}/industry-coconut.webp`,
+    label: { vi: "Dầu dừa", en: "Coconut oil" },
   },
   {
-    key: "dairy-industry",
+    key: "dairy",
     group: "mix",
+    sector: { vi: "Sữa", en: "Dairy" },
     image: `${ASSET_BASE}/industry-dairy.webp`,
     label: {
-      vi: "Công nghiệp\nsữa",
-      en: "Dairy\nindustry",
+      vi: "Sữa &\ncác sản\u00A0phẩm từ\u00A0sữa",
+      en: "Dairy &\ndairy products",
     },
+  },
+  {
+    key: "chocolate",
+    group: "lipid",
+    sector: { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+    image: `${ASSET_BASE}/industry-chocolate.webp`,
+    label: { vi: "Chocolate", en: "Chocolate" },
   },
 ]
 
@@ -336,6 +359,39 @@ export default function Retriv_2() {
   const currentVimeoId = HERO_VIMEO[`${lang}_${subLang}`]
   const activeIndustryDot =
     ((industryIndex % INDUSTRY_COUNT) + INDUSTRY_COUNT) % INDUSTRY_COUNT
+  const watermarkRingIdx =
+    industryHoveredIdx !== null && industryHoveredIdx >= 0 && industryHoveredIdx < INDUSTRY_RING.length
+      ? industryHoveredIdx
+      : ((visibleStart % INDUSTRY_RING.length) + INDUSTRY_RING.length) % INDUSTRY_RING.length
+  const activeSectorLabel = INDUSTRY_RING[watermarkRingIdx]?.sector[lang] ?? ""
+  const OPT3_SECTORS: ReadonlyArray<Record<Lang, string>> = [
+    { vi: "Thủy sản", en: "Seafood" },
+    { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    { vi: "Dầu thực vật", en: "Vegetable Oil" },
+    { vi: "Sữa", en: "Dairy" },
+    { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+  ]
+  const activeSectorIdx = Math.max(
+    0,
+    OPT3_SECTORS.findIndex((s) => s[lang] === activeSectorLabel)
+  )
+  const dialStepDeg = 360 / OPT3_SECTORS.length
+  const dialCumIdxRef = useRef(0)
+  const lastSectorIdxRef = useRef(0)
+  const prevSec = lastSectorIdxRef.current
+  if (activeSectorIdx !== prevSec) {
+    let step = activeSectorIdx - prevSec
+    const half = OPT3_SECTORS.length / 2
+    if (step < -half) step += OPT3_SECTORS.length
+    else if (step > half) step -= OPT3_SECTORS.length
+    dialCumIdxRef.current += step
+    lastSectorIdxRef.current = activeSectorIdx
+  }
+  const dialAngle = -dialCumIdxRef.current * dialStepDeg
+  const jumpToSector = (sectorEn: string) => {
+    const firstIdx = INDUSTRIES.findIndex((i) => i.sector.en === sectorEn)
+    if (firstIdx >= 0) jumpToIndustryDot(firstIdx)
+  }
 
   useEffect(() => {
     setVideoLoading(true)
@@ -1178,179 +1234,169 @@ export default function Retriv_2() {
         </div>
       </section>
 
-      {/* ============ APPLICATIONS (V15 sliding expandable rail) ============ */}
-      <section id="applications" className="section-apps">
-        <div className="wrap">
-          <div className="section-head reveal">
+      {/* ============ APPLICATIONS — OPT 2: ARCHITECTURAL HAIRLINE RAIL ============ */}
+      <section id="applications" className="section-apps section-apps--hairline">
+        <div className="wrap hr-container">
+          <div className="section-head opt3-top-head reveal">
             <h2>{t.appTitle}</h2>
             <p className="app-lead">{t.appLead}</p>
           </div>
 
-          <div
-            className="app-expand-wrap reveal"
-            onMouseEnter={() => setIndustryPaused(true)}
-            onMouseLeave={() => setIndustryPaused(false)}
-          >
-            <button
-              type="button"
-              className="app-side-btn prev"
-              aria-label={t.prevApp}
-              onClick={() => stepIndustry(-1, true)}
-            >
-              <svg viewBox="0 0 24 44" fill="none" aria-hidden="true">
-                <path
-                  d="M18 4L6 22L18 40"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+          <div className="hr-header reveal">
+            <div className="hr-active-wrap">
+              <strong key={activeSectorLabel} className="hr-active-title">
+                {activeSectorLabel}
+              </strong>
+            </div>
 
-            <div
-              ref={industryPanelRef}
-              className={`app-expand ${industryHoveredIdx !== null ? "has-hover" : ""}`}
-              data-no-transition={ringNoTransition ? "true" : undefined}
-              aria-label={t.appTitle}
-              onPointerLeave={(e) => {
-                if (e.pointerType === "mouse") {
-                  clearHoverIntent()
-                  setIndustryHoveredIdx(null)
-                }
-              }}
-              onFocus={() => setIndustryPaused(true)}
-              onBlur={() => setIndustryPaused(false)}
-              onPointerDown={() => {
-                lastIndustryActionRef.current = Date.now()
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                  e.preventDefault()
-                  stepIndustry(e.key === "ArrowRight" ? 1 : -1, true)
-                }
-              }}
-            >
-              {INDUSTRY_RING.map((item, idx) => {
-                const lastVisible = visibleStart + visibleCount - 1
-                const isHidden = idx < visibleStart || idx > lastVisible
-                const isExpanded = !isHidden && industryHoveredIdx === idx
-                const isLastVisible = idx === lastVisible
+            <nav className="hr-rail" aria-label={t.appTitle}>
+              {OPT3_SECTORS.map((sec, idx) => {
+                const isCurrent = idx === activeSectorIdx
                 return (
                   <button
-                    key={`${item.key}-${idx}`}
+                    key={sec.en}
                     type="button"
-                    data-industry-index={idx}
-                    tabIndex={isHidden ? -1 : 0}
-                    aria-hidden={isHidden || undefined}
-                    aria-pressed={isExpanded}
-                    aria-label={item.label[lang]}
-                    className={[
-                      "app-image-card",
-                      isExpanded ? "expanded" : "",
-                      isHidden ? "is-hidden" : "",
-                      isLastVisible ? "is-last-visible" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    onPointerEnter={(e) => {
-                      if (e.pointerType === "mouse" && !isHidden) {
-                        clearHoverIntent()
-                        hoverIntentTimerRef.current = window.setTimeout(() => {
-                          setIndustryHoveredIdx(idx)
-                          hoverIntentTimerRef.current = null
-                        }, 140)
-                      }
-                    }}
-                    onPointerDown={(e) => {
-                      if (e.pointerType !== "mouse" && !isHidden) {
-                        lastIndustryActionRef.current = Date.now()
-                        setIndustryHoveredIdx(idx)
-                      }
-                    }}
-                    onPointerUp={(e) => {
-                      if (e.pointerType !== "mouse") {
-                        setIndustryHoveredIdx(null)
-                      }
-                    }}
-                    onPointerCancel={() => setIndustryHoveredIdx(null)}
-                    onClick={() => {
-                      activateIndustry(idx, true)
-                    }}
+                    className={`hr-rail-item ${isCurrent ? "is-active" : ""}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    onClick={() => jumpToSector(sec.en)}
                   >
-                    <img src={item.image} alt="" decoding="async" />
-                    <span className="app-image-label">{item.label[lang]}</span>
+                    {sec[lang]}
                   </button>
                 )
               })}
-            </div>
-
-            <button
-              type="button"
-              className="app-side-btn next"
-              aria-label={t.nextApp}
-              onClick={() => stepIndustry(1, true)}
-            >
-              <svg viewBox="0 0 24 44" fill="none" aria-hidden="true">
-                <path
-                  d="M6 4L18 22L6 40"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            </nav>
           </div>
 
-          <div className="app-navigation reveal">
-            <button
-              type="button"
-              className="app-nav-btn prev"
-              aria-label={t.prevApp}
-              onClick={() => stepIndustry(-1, true)}
+          <div className="hr-main reveal">
+            <div
+              className="opt3-right"
+              onMouseEnter={() => setIndustryPaused(true)}
+              onMouseLeave={() => setIndustryPaused(false)}
             >
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M15 5L8 12L15 19"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <div className="carousel-dots" aria-label={t.appTitle}>
-              {INDUSTRIES.map((item, idx) => {
-                const isActive = idx === activeIndustryDot
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={isActive ? "active" : ""}
-                    aria-current={isActive ? "true" : undefined}
-                    aria-label={item.label[lang]}
-                    onClick={() => jumpToIndustryDot(idx)}
-                  />
-                )
-              })}
+              <div className="app-expand-wrap opt3-expand-wrap">
+                <div
+                  ref={industryPanelRef}
+                  className={`app-expand ${industryHoveredIdx !== null ? "has-hover" : ""}`}
+                  data-no-transition={ringNoTransition ? "true" : undefined}
+                  aria-label={t.appTitle}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === "mouse") {
+                      clearHoverIntent()
+                      setIndustryHoveredIdx(null)
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                      e.preventDefault()
+                      stepIndustry(e.key === "ArrowRight" ? 1 : -1, true)
+                    }
+                  }}
+                >
+                  {INDUSTRY_RING.map((item, idx) => {
+                    const lastVisible = visibleStart + visibleCount - 1
+                    const isHidden = idx < visibleStart || idx > lastVisible
+                    const isExpanded = !isHidden && industryHoveredIdx === idx
+                    const isLastVisible = idx === lastVisible
+                    return (
+                      <button
+                        key={`${item.key}-${idx}`}
+                        type="button"
+                        data-industry-index={idx}
+                        tabIndex={isHidden ? -1 : 0}
+                        aria-hidden={isHidden || undefined}
+                        aria-pressed={isExpanded}
+                        aria-label={item.label[lang]}
+                        className={[
+                          "app-image-card",
+                          isExpanded ? "expanded" : "",
+                          isHidden ? "is-hidden" : "",
+                          isLastVisible ? "is-last-visible" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse" && !isHidden) {
+                            clearHoverIntent()
+                            hoverIntentTimerRef.current = window.setTimeout(() => {
+                              setIndustryHoveredIdx(idx)
+                              hoverIntentTimerRef.current = null
+                            }, 140)
+                          }
+                        }}
+                        onPointerDown={(e) => {
+                          if (e.pointerType !== "mouse" && !isHidden) {
+                            lastIndustryActionRef.current = Date.now()
+                            setIndustryHoveredIdx(idx)
+                          }
+                        }}
+                        onPointerUp={(e) => {
+                          if (e.pointerType !== "mouse") {
+                            setIndustryHoveredIdx(null)
+                          }
+                        }}
+                        onPointerCancel={() => setIndustryHoveredIdx(null)}
+                        onClick={() => {
+                          activateIndustry(idx, true)
+                        }}
+                      >
+                        <img src={item.image} alt="" decoding="async" />
+                        <span className="app-image-label">{item.label[lang]}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="hr-controls">
+                <button
+                  type="button"
+                  className="opt3-arrow-btn prev"
+                  aria-label={t.prevApp}
+                  onClick={() => stepIndustry(-1, true)}
+                >
+                  <svg viewBox="0 0 28 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M22 12H6M12 6L6 12L12 18"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <div className="carousel-dots" aria-label={t.appTitle}>
+                  {INDUSTRIES.map((item, idx) => {
+                    const isActive = idx === activeIndustryDot
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        className={isActive ? "active" : ""}
+                        aria-current={isActive ? "true" : undefined}
+                        aria-label={item.label[lang]}
+                        onClick={() => jumpToIndustryDot(idx)}
+                      />
+                    )
+                  })}
+                </div>
+                <button
+                  type="button"
+                  className="opt3-arrow-btn next"
+                  aria-label={t.nextApp}
+                  onClick={() => stepIndustry(1, true)}
+                >
+                  <svg viewBox="0 0 28 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M6 12H22M16 6L22 12L16 18"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              className="app-nav-btn next"
-              aria-label={t.nextApp}
-              onClick={() => stepIndustry(1, true)}
-            >
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M9 5L16 12L9 19"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
           </div>
         </div>
       </section>
@@ -2086,7 +2132,307 @@ html{
 }
 .retriv-page .loop-card img{width:100%; height:auto; max-height:390px; object-fit:contain; margin:0 auto;}
 
-/* ===== APPLICATIONS SECTION (V14.1 sliding 3-card expandable rail) ===== */
+/* ===== OPT 2: ARCHITECTURAL HAIRLINE RAIL (ZERO BOX/BADGE) ===== */
+.retriv-page .hr-container{
+  width:min(1320px, calc(100% - 32px));
+}
+.retriv-page .hr-header{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  padding-bottom:14px;
+  margin-bottom:20px;
+  border-bottom:1px solid #cce0ea;
+}
+.retriv-page .hr-active-wrap{
+  min-width:0;
+}
+.retriv-page .hr-active-title{
+  display:inline-block;
+  padding:0.06em 0 0.14em;
+  font-size:clamp(26px, 2.8vw, 40px);
+  font-weight:900;
+  line-height:1.18;
+  letter-spacing:-0.025em;
+  color:var(--rt-navy);
+  animation:opt3-sector-in .38s cubic-bezier(.22,.61,.36,1) both;
+}
+.retriv-page .hr-rail{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:22px;
+  flex-shrink:0;
+}
+.retriv-page .hr-rail-item{
+  position:relative;
+  padding:6px 0 14px;
+  margin-bottom:-15px;
+  border:0;
+  border-bottom:2.5px solid transparent;
+  background:transparent;
+  font-size:14.5px;
+  font-weight:700;
+  color:rgba(18,56,92,0.40);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:color .24s ease, border-color .28s ease;
+}
+.retriv-page .hr-rail-item:hover{
+  color:var(--rt-navy);
+}
+.retriv-page .hr-rail-item.is-active{
+  color:var(--rt-blue);
+  border-bottom-color:var(--rt-blue);
+}
+.retriv-page .hr-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding-top:16px;
+}
+.retriv-page .hr-counter{
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:.08em;
+  color:var(--rt-navy);
+  font-variant-numeric:tabular-nums;
+}
+.retriv-page .hr-counter-sep{
+  color:#9db9c8;
+  font-weight:500;
+}
+.retriv-page .hr-controls .carousel-dots{
+  padding:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.retriv-page .hr-controls .carousel-dots button{
+  border:0; background:#d2e6ef; width:8px; height:8px; border-radius:999px;
+  transition:width .22s ease, background .22s ease;
+}
+.retriv-page .hr-controls .carousel-dots button.active{
+  background:var(--rt-blue); width:26px;
+}
+.retriv-page .hr-arrows{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+@media(max-width:960px){
+  .retriv-page .hr-header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+    padding-bottom:12px;
+  }
+  .retriv-page .hr-rail{
+    gap:14px;
+  }
+  .retriv-page .hr-rail-item{
+    font-size:13.5px;
+    padding:4px 0 8px;
+    margin-bottom:0;
+  }
+  .retriv-page .hr-controls .carousel-dots{
+    display:none;
+  }
+}
+
+/* ===== OPT 3: 1/5 PRECISION DIAL (STYLE A) | 4/5 CAROUSEL ===== */
+.retriv-page .section-apps--dial{
+  position:relative;
+  overflow:hidden;
+}
+.retriv-page .opt3-dial-stage{
+  position:absolute;
+  left:-365px;
+  top:57%;
+  transform:translateY(-50%);
+  width:520px;
+  height:520px;
+  z-index:0;
+  pointer-events:none;
+  user-select:none;
+}
+.retriv-page .opt3-dial-wheel{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  transition:transform .78s cubic-bezier(.22,.9,.28,1);
+  will-change:transform;
+}
+.retriv-page .opt3-dial-ring--outer{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  border:1.5px solid rgba(48,165,212,0.18);
+  background:radial-gradient(circle, transparent 50%, rgba(48,165,212,0.06) 86%, rgba(48,165,212,0.02) 100%);
+}
+.retriv-page .opt3-dial-ticks{
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+}
+.retriv-page .opt3-dial-tickmark{
+  position:absolute;
+  left:50%; top:0;
+  width:1.5px; height:9px;
+  margin-left:-0.75px;
+  border-radius:2px;
+  background:rgba(48,165,212,0.22);
+  transform-origin:0.75px 260px;
+}
+.retriv-page .opt3-dial-tickmark.is-mid{
+  height:14px;
+  background:rgba(48,165,212,0.34);
+}
+.retriv-page .opt3-dial-tickmark.is-major{
+  width:2.5px; height:20px;
+  margin-left:-1.25px;
+  background:rgba(48,165,212,0.62);
+  transform-origin:1.25px 260px;
+}
+.retriv-page .opt3-dial-active-arc{
+  position:absolute;
+  inset:-2px;
+  border-radius:50%;
+  background:conic-gradient(from 60deg, transparent 0deg, rgba(48,165,212,0.12) 12deg, #30A5D4 28deg, rgba(48,165,212,0.12) 44deg, transparent 56deg);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  pointer-events:none;
+}
+.retriv-page .opt3-dial-hub{
+  position:absolute;
+  left:50%; top:50%;
+  width:140px; height:140px;
+  transform:translate(-50%, -50%);
+  border-radius:50%;
+  background:transparent;
+  border:1.5px solid rgba(48,165,212,0.18);
+}
+.retriv-page .opt3-dial-spoke{
+  position:absolute;
+  left:50%; top:50%;
+  width:260px; height:0;
+  transform-origin:0 0;
+  display:flex; align-items:center;
+}
+.retriv-page .opt3-dial-label-wrap{
+  position:absolute;
+  left:278px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+  width:230px;
+  opacity:0;
+  transform-origin:left center;
+  transition:opacity .38s ease, transform .78s cubic-bezier(.22,.9,.28,1);
+}
+.retriv-page .opt3-dial-spoke.is-active .opt3-dial-label-wrap{
+  opacity:1;
+}
+.retriv-page .opt3-dial-text{
+  display:inline-block;
+  padding:0.14em 0 0.22em;
+  white-space:normal;
+  text-wrap:balance;
+  text-align:left;
+  font-size:clamp(32px, 2.9vw, 42px);
+  font-weight:900;
+  line-height:1.24;
+  letter-spacing:-0.025em;
+  background:linear-gradient(135deg, #103A63 0%, #1F7EB2 58%, #30A5D4 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  color:#144B7A;
+}
+
+.retriv-page .opt3-container{
+  position:relative;
+  z-index:1;
+  width:min(1320px, calc(100% - 32px));
+}
+.retriv-page .opt3-top-head{
+  margin:0 auto clamp(24px, 3.8dvh, 42px);
+  max-width:none;
+  text-align:center;
+}
+.retriv-page .opt3-split{
+  display:grid;
+  grid-template-columns:minmax(180px, 1fr) minmax(0, 4fr);
+  gap:clamp(16px, 2.4vw, 36px);
+  align-items:center;
+}
+.retriv-page .opt3-left{
+  min-height:1px;
+}
+.retriv-page .opt3-right{
+  min-width:0;
+}
+.retriv-page .app-expand-wrap.opt3-expand-wrap{
+  padding:0;
+}
+.retriv-page .opt3-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding-top:18px;
+}
+.retriv-page .opt3-controls .carousel-dots{
+  padding:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.retriv-page .opt3-controls .carousel-dots button{
+  border:0; background:#d2e6ef; width:8px; height:8px; border-radius:999px;
+  transition:width .22s ease, background .22s ease;
+}
+.retriv-page .opt3-controls .carousel-dots button.active{
+  background:var(--rt-blue); width:26px;
+}
+.retriv-page .opt3-arrow-btn{
+  width:32px;
+  height:32px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--rt-navy);
+  box-shadow:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:color .2s ease, transform .18s ease;
+}
+.retriv-page .opt3-arrow-btn svg{width:22px; height:22px; display:block;}
+.retriv-page .opt3-arrow-btn:hover{
+  color:var(--rt-blue);
+}
+.retriv-page .opt3-arrow-btn.prev:hover{transform:translateX(-2px);}
+.retriv-page .opt3-arrow-btn.next:hover{transform:translateX(2px);}
+.retriv-page .opt3-arrow-btn:active{
+  color:var(--rt-blue);
+  transform:scale(.9);
+}
+@media(max-width:960px){
+  .retriv-page .opt3-dial-stage{display:none;}
+  .retriv-page .opt3-split{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+  .retriv-page .opt3-left{display:none;}
+  .retriv-page .opt3-controls{gap:12px;}
+  .retriv-page .opt3-arrow-btn{width:36px; height:36px;}
+}
 .retriv-page .section-apps{
   padding:36px 0 48px; background:var(--rt-light);
   border-top:1px solid var(--rt-border); border-bottom:1px solid var(--rt-border);

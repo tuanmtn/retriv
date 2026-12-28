@@ -2281,7 +2281,7 @@ html{
 .retriv-page .opt3-right{
   min-width:0;
 }
-.retriv-page .opt3-expand-wrap{
+.retriv-page .app-expand-wrap.opt3-expand-wrap{
   padding:0;
 }
 .retriv-page .opt3-controls{
