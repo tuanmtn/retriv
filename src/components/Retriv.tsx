@@ -197,7 +197,7 @@ const INDUSTRIES: ReadonlyArray<{
     image: `${ASSET_BASE}/industry-slaughter.webp`,
     label: {
       vi: "Giết mổ động\u00A0vật",
-      en: "Meat & poultry\u00A0slaughter",
+      en: "Slaughter house",
     },
   },
   {
