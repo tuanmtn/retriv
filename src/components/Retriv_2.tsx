@@ -348,6 +348,7 @@ export default function Retriv_2() {
   const isScrubbingRef = useRef(false)
   const videoLoadTimerRef = useRef<number | null>(null)
   const industryPanelRef = useRef<HTMLDivElement>(null)
+  const hrRailRef = useRef<HTMLElement>(null)
   const industryVisibleRef = useRef(true)
   const lastIndustryActionRef = useRef(Date.now())
   const teamSectionVisibleRef = useRef(true)
@@ -392,6 +393,17 @@ export default function Retriv_2() {
     const firstIdx = INDUSTRIES.findIndex((i) => i.sector.en === sectorEn)
     if (firstIdx >= 0) jumpToIndustryDot(firstIdx)
   }
+
+  /* Keep active sector tab centered inside horizontal scroll rail on mobile (mirrors EcosystemVnf) */
+  useEffect(() => {
+    const rail = hrRailRef.current
+    if (!rail || rail.scrollWidth <= rail.clientWidth) return
+    const activeBtn = rail.querySelector<HTMLButtonElement>(".hr-rail-item.is-active")
+    if (!activeBtn) return
+    const targetLeft =
+      activeBtn.offsetLeft - (rail.clientWidth - activeBtn.offsetWidth) / 2
+    rail.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" })
+  }, [activeSectorIdx, lang])
 
   useEffect(() => {
     setVideoLoading(true)
@@ -1243,13 +1255,7 @@ export default function Retriv_2() {
           </div>
 
           <div className="hr-header reveal">
-            <div className="hr-active-wrap">
-              <strong key={activeSectorLabel} className="hr-active-title">
-                {activeSectorLabel}
-              </strong>
-            </div>
-
-            <nav className="hr-rail" aria-label={t.appTitle}>
+            <nav ref={hrRailRef} className="hr-rail" aria-label={t.appTitle}>
               {OPT3_SECTORS.map((sec, idx) => {
                 const isCurrent = idx === activeSectorIdx
                 return (
@@ -2139,9 +2145,9 @@ html{
 .retriv-page .hr-header{
   display:flex;
   align-items:flex-end;
-  justify-content:space-between;
+  justify-content:center;
   gap:24px;
-  padding-bottom:14px;
+  padding-bottom:0;
   margin-bottom:20px;
   border-bottom:1px solid #cce0ea;
 }
@@ -2161,14 +2167,24 @@ html{
 .retriv-page .hr-rail{
   display:flex;
   align-items:center;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
+  justify-content:flex-start;
+  justify-content:safe center;
+  width:100%;
   gap:22px;
-  flex-shrink:0;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
 }
+.retriv-page .hr-rail::-webkit-scrollbar{display:none;}
 .retriv-page .hr-rail-item{
   position:relative;
+  flex:0 0 auto;
+  scroll-snap-align:start;
   padding:6px 0 14px;
-  margin-bottom:-15px;
+  margin-bottom:0;
   border:0;
   border-bottom:2.5px solid transparent;
   background:transparent;
@@ -2224,21 +2240,33 @@ html{
 }
 @media(max-width:960px){
   .retriv-page .hr-header{
-    flex-direction:column;
-    align-items:flex-start;
-    gap:12px;
-    padding-bottom:12px;
+    padding-bottom:0;
+    margin-bottom:16px;
+    border-bottom:1px solid #cce0ea;
   }
   .retriv-page .hr-rail{
-    gap:14px;
+    gap:18px;
+    padding:0 4px;
+    justify-content:flex-start;
   }
   .retriv-page .hr-rail-item{
-    font-size:13.5px;
-    padding:4px 0 8px;
+    font-size:14px;
+    padding:6px 0 12px;
     margin-bottom:0;
+    border-bottom-width:2.5px;
+  }
+  .retriv-page .hr-controls{
+    gap:10px;
+    padding-top:14px;
   }
   .retriv-page .hr-controls .carousel-dots{
-    display:none;
+    gap:6px;
+  }
+  .retriv-page .hr-controls .carousel-dots button{
+    width:7px; height:7px;
+  }
+  .retriv-page .hr-controls .carousel-dots button.active{
+    width:20px;
   }
 }
 
