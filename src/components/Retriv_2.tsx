@@ -323,6 +323,8 @@ export default function Retriv_2() {
   const [industryPaused, setIndustryPaused] = useState(false)
   const [industryHoveredIdx, setIndustryHoveredIdx] = useState<number | null>(null)
   const [teamIndex, setTeamIndex] = useState(0)
+  const [prevTeamIndex, setPrevTeamIndex] = useState<number | null>(null)
+  const [teamAnimKey, setTeamAnimKey] = useState(0)
   const [teamDirection, setTeamDirection] = useState<"next" | "prev">("next")
   const [teamPaused, setTeamPaused] = useState(false)
   const [teamDragging, setTeamDragging] = useState(false)
@@ -356,7 +358,6 @@ export default function Retriv_2() {
   const teamDragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null)
 
   const t = T[lang]
-  const currentTeam = TEAM_PHOTOS[teamIndex]
   const currentVimeoId = HERO_VIMEO[`${lang}_${subLang}`]
   const activeIndustryDot =
     ((industryIndex % INDUSTRY_COUNT) + INDUSTRY_COUNT) % INDUSTRY_COUNT
@@ -712,9 +713,39 @@ export default function Retriv_2() {
   const stepIndustryRef = useRef(stepIndustry)
   stepIndustryRef.current = stepIndustry
 
+  const teamTransitionTimerRef = useRef<number | null>(null)
+  const teamIndexRef = useRef(teamIndex)
+  teamIndexRef.current = teamIndex
+
+  const goToTeam = (nextIdx: number, dir: "next" | "prev") => {
+    const cur = teamIndexRef.current
+    if (cur === nextIdx) return
+    teamIndexRef.current = nextIdx
+    setPrevTeamIndex(cur)
+    setTeamDirection(dir)
+    setTeamAnimKey((k) => k + 1)
+    setTeamIndex(nextIdx)
+    if (teamTransitionTimerRef.current) {
+      window.clearTimeout(teamTransitionTimerRef.current)
+    }
+    teamTransitionTimerRef.current = window.setTimeout(() => {
+      setPrevTeamIndex(null)
+      teamTransitionTimerRef.current = null
+    }, 560)
+  }
+
+  useEffect(() => {
+    return () => {
+      if (teamTransitionTimerRef.current) {
+        window.clearTimeout(teamTransitionTimerRef.current)
+      }
+    }
+  }, [])
+
   const stepTeam = (delta: number) => {
-    setTeamDirection(delta < 0 ? "prev" : "next")
-    setTeamIndex((prev) => (prev + delta + TEAM_PHOTOS.length) % TEAM_PHOTOS.length)
+    const dir = delta < 0 ? "prev" : "next"
+    const nextIdx = (teamIndexRef.current + delta + TEAM_PHOTOS.length) % TEAM_PHOTOS.length
+    goToTeam(nextIdx, dir)
   }
 
   const handleTeamPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -800,8 +831,7 @@ export default function Retriv_2() {
     if (mql.matches) return
     const id = window.setInterval(() => {
       if (teamSectionVisibleRef.current && !document.hidden) {
-        setTeamDirection("next")
-        setTeamIndex((prev) => (prev + 1) % TEAM_PHOTOS.length)
+        goToTeam((teamIndex + 1) % TEAM_PHOTOS.length, "next")
       }
     }, 5000)
     return () => window.clearInterval(id)
@@ -1135,19 +1165,36 @@ export default function Retriv_2() {
             data-dragging={teamDragging ? "true" : undefined}
             onMouseEnter={() => setTeamPaused(true)}
             onMouseLeave={() => setTeamPaused(false)}
-            onFocus={() => setTeamPaused(true)}
-            onBlur={() => setTeamPaused(false)}
             onPointerDown={handleTeamPointerDown}
             onPointerUp={handleTeamPointerEnd}
             onPointerCancel={handleTeamPointerEnd}
           >
-            <img
-              key={teamIndex}
-              className={teamDirection === "prev" ? "rt-slide-prev" : "rt-slide-next"}
-              src={currentTeam.image}
-              alt={currentTeam.title[lang]}
-              draggable={false}
-            />
+            <div className="team-slides" aria-live="polite">
+              {TEAM_PHOTOS.map((photo, idx) => {
+                const isActive = idx === teamIndex
+                const isOutgoing = prevTeamIndex !== null && idx === prevTeamIndex
+                const phase = teamAnimKey % 2 === 0 ? "a" : "b"
+                const cls = isActive
+                  ? prevTeamIndex !== null
+                    ? `team-slide is-entering-${teamDirection}-${phase}`
+                    : "team-slide is-active"
+                  : isOutgoing
+                    ? `team-slide is-leaving-${teamDirection}-${phase}`
+                    : "team-slide"
+                return (
+                  <img
+                    key={photo.image}
+                    className={cls}
+                    src={photo.image}
+                    alt={isActive ? photo.title[lang] : ""}
+                    aria-hidden={!isActive || undefined}
+                    loading="eager"
+                    decoding="async"
+                    draggable={false}
+                  />
+                )
+              })}
+            </div>
             <button
               type="button"
               className="team-arrow prev"
@@ -2736,9 +2783,91 @@ html{
   .retriv-page .team-card{cursor:default;}
 }
 .retriv-page .team-card[data-dragging="true"]{cursor:grabbing;}
-.retriv-page .team-card img{width:100%; height:100%; object-fit:cover; pointer-events:none;}
+.retriv-page .team-slides{
+  position:absolute; inset:0; overflow:hidden;
+}
+.retriv-page .team-slide{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  opacity:0;
+  z-index:0;
+  transform:translate3d(0, 0, 0);
+  backface-visibility:hidden;
+  will-change:transform, opacity;
+}
+.retriv-page .team-slide.is-active{
+  opacity:1;
+  z-index:2;
+  transform:translate3d(0, 0, 0);
+}
+.retriv-page .team-slide.is-entering-next-a{
+  opacity:1; z-index:2;
+  animation:rt-team-in-right-a .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-entering-next-b{
+  opacity:1; z-index:2;
+  animation:rt-team-in-right-b .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-leaving-next-a{
+  opacity:1; z-index:1;
+  animation:rt-team-out-left-a .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-leaving-next-b{
+  opacity:1; z-index:1;
+  animation:rt-team-out-left-b .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-entering-prev-a{
+  opacity:1; z-index:2;
+  animation:rt-team-in-left-a .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-entering-prev-b{
+  opacity:1; z-index:2;
+  animation:rt-team-in-left-b .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-leaving-prev-a{
+  opacity:1; z-index:1;
+  animation:rt-team-out-right-a .52s cubic-bezier(.22,.8,.28,1) both;
+}
+.retriv-page .team-slide.is-leaving-prev-b{
+  opacity:1; z-index:1;
+  animation:rt-team-out-right-b .52s cubic-bezier(.22,.8,.28,1) both;
+}
+@keyframes rt-team-in-right-a{
+  from{transform:translate3d(100%, 0, 0);}
+  to{transform:translate3d(0, 0, 0);}
+}
+@keyframes rt-team-in-right-b{
+  from{transform:translate3d(100%, 0, 0);}
+  to{transform:translate3d(0, 0, 0);}
+}
+@keyframes rt-team-out-left-a{
+  from{transform:translate3d(0, 0, 0);}
+  to{transform:translate3d(-100%, 0, 0);}
+}
+@keyframes rt-team-out-left-b{
+  from{transform:translate3d(0, 0, 0);}
+  to{transform:translate3d(-100%, 0, 0);}
+}
+@keyframes rt-team-in-left-a{
+  from{transform:translate3d(-100%, 0, 0);}
+  to{transform:translate3d(0, 0, 0);}
+}
+@keyframes rt-team-in-left-b{
+  from{transform:translate3d(-100%, 0, 0);}
+  to{transform:translate3d(0, 0, 0);}
+}
+@keyframes rt-team-out-right-a{
+  from{transform:translate3d(0, 0, 0);}
+  to{transform:translate3d(100%, 0, 0);}
+}
+@keyframes rt-team-out-right-b{
+  from{transform:translate3d(0, 0, 0);}
+  to{transform:translate3d(100%, 0, 0);}
+}
 .retriv-page .team-arrow{
-  position:absolute; z-index:2; top:50%; transform:translateY(-50%);
+  position:absolute; z-index:4; top:50%; transform:translateY(-50%);
   width:40px; height:40px; border-radius:50%;
   border:1.5px solid rgba(255,255,255,.85);
   background:rgba(15,52,86,.45); backdrop-filter:blur(4px);
@@ -3053,6 +3182,6 @@ html{
 
 @media (prefers-reduced-motion: reduce){
   .retriv-page .reveal{opacity:1; transform:none; transition:none;}
-  .retriv-page .rt-fade-in, .retriv-page .rt-slide-next, .retriv-page .rt-slide-prev, .retriv-page .back-to-top, .retriv-page .award-copy strong, .retriv-page .rt-sparkle{animation:none;}
+  .retriv-page .rt-fade-in, .retriv-page .rt-slide-next, .retriv-page .rt-slide-prev, .retriv-page .team-slide, .retriv-page .back-to-top, .retriv-page .award-copy strong, .retriv-page .rt-sparkle{animation:none;}
 }
 `
