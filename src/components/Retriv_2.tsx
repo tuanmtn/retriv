@@ -222,7 +222,7 @@ const INDUSTRIES: ReadonlyArray<{
   {
     key: "slaughterhouse",
     group: "mix",
-    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    sector: { vi: "Thịt", en: "Meat" },
     image: `${ASSET_BASE}/applications-v2/2a-slaughterhouse.jpg`,
     label: {
       vi: "Giết mổ\nđộng\u00A0vật",
@@ -232,7 +232,7 @@ const INDUSTRIES: ReadonlyArray<{
   {
     key: "food-processing",
     group: "mix",
-    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    sector: { vi: "Thịt", en: "Meat" },
     image: `${ASSET_BASE}/applications-v2/2b-food-processing.jpg`,
     label: {
       vi: "Chế biến\nthực\u00A0phẩm",
@@ -242,7 +242,7 @@ const INDUSTRIES: ReadonlyArray<{
   {
     key: "animal-byproducts",
     group: "mix",
-    sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    sector: { vi: "Thịt", en: "Meat" },
     image: `${ASSET_BASE}/applications-v2/2c-animal-byproducts.jpg?v=2`,
     label: {
       vi: "Phụ phẩm\nđộng\u00A0vật",
@@ -315,14 +315,14 @@ const INDUSTRIES: ReadonlyArray<{
   {
     key: "chocolate",
     group: "lipid",
-    sector: { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+    sector: { vi: "Bánh kẹo", en: "Confectionery" },
     image: `${ASSET_BASE}/applications-v2/6a-chocolate.jpg`,
     label: { vi: "Chocolate", en: "Chocolate" },
   },
   {
     key: "biscuit",
     group: "lipid",
-    sector: { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+    sector: { vi: "Bánh kẹo", en: "Confectionery" },
     image: `${ASSET_BASE}/applications-v2/6b-biscuit.jpg`,
     label: { vi: "Bánh quy", en: "Biscuits" },
   },
@@ -421,11 +421,11 @@ export default function Retriv_2() {
   const activeSectorLabel = INDUSTRY_RING[watermarkRingIdx]?.sector[lang] ?? ""
   const OPT3_SECTORS: ReadonlyArray<Record<Lang, string>> = [
     { vi: "Thủy sản", en: "Seafood" },
-    { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    { vi: "Thịt", en: "Meat" },
     { vi: "Thức ăn thú cưng", en: "Pet Food" },
     { vi: "Dầu thực vật", en: "Vegetable Oil" },
     { vi: "Sữa", en: "Dairy" },
-    { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+    { vi: "Bánh kẹo", en: "Confectionery" },
   ]
   const activeSectorIdx = selectedSectorIdx
   const activeSectorEn = OPT3_SECTORS[selectedSectorIdx]?.en ?? OPT3_SECTORS[0].en
