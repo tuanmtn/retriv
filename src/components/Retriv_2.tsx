@@ -2258,12 +2258,12 @@ html{
 }
 .retriv-page .hr-header{
   display:flex;
-  align-items:flex-end;
+  align-items:center;
   justify-content:center;
   gap:24px;
   padding-bottom:0;
-  margin-bottom:20px;
-  border-bottom:1px solid #cce0ea;
+  margin-bottom:10px;
+  border-bottom:0;
 }
 .retriv-page .hr-active-wrap{
   min-width:0;
@@ -2285,7 +2285,8 @@ html{
   justify-content:flex-start;
   justify-content:safe center;
   width:100%;
-  gap:22px;
+  gap:8px;
+  padding:4px 4px 14px;
   overflow-x:auto;
   -webkit-overflow-scrolling:touch;
   scroll-snap-type:x mandatory;
@@ -2297,17 +2298,17 @@ html{
   position:relative;
   flex:0 0 auto;
   scroll-snap-align:start;
-  padding:6px 0 14px;
+  padding:9px 18px;
   margin-bottom:0;
   border:0;
-  border-bottom:2.5px solid transparent;
+  border-radius:10px;
   background:transparent;
-  font-size:14.5px;
+  font-size:15px;
   font-weight:700;
-  color:rgba(18,56,92,0.40);
+  color:rgba(18,56,92,0.46);
   cursor:pointer;
   white-space:nowrap;
-  transition:color .24s ease, border-color .28s ease;
+  transition:color .22s ease, background .22s ease, box-shadow .22s ease;
 }
 .retriv-page .hr-rail-item:focus{
   outline:none;
@@ -2316,8 +2317,12 @@ html{
   color:var(--rt-navy);
 }
 .retriv-page .hr-rail-item.is-active{
-  color:var(--rt-blue);
-  border-bottom-color:var(--rt-blue);
+  background:var(--rt-blue);
+  color:var(--rt-white);
+  box-shadow:0 6px 16px rgba(48,165,212,.26);
+}
+.retriv-page .hr-rail-item.is-active:hover{
+  color:var(--rt-white);
 }
 .retriv-page .app-expand.hr-rail-next{
   animation:hr-rail-in-right .42s cubic-bezier(.22,.61,.36,1) both;
@@ -2373,18 +2378,17 @@ html{
   .retriv-page .hr-header{
     padding-bottom:0;
     margin-bottom:16px;
-    border-bottom:1px solid #cce0ea;
+    border-bottom:0;
   }
   .retriv-page .hr-rail{
-    gap:18px;
-    padding:0 4px;
+    gap:6px;
+    padding:4px 4px 14px;
     justify-content:flex-start;
   }
   .retriv-page .hr-rail-item{
     font-size:14px;
-    padding:6px 0 12px;
+    padding:8px 14px;
     margin-bottom:0;
-    border-bottom-width:2.5px;
   }
   .retriv-page .hr-controls{
     gap:10px;
