@@ -897,12 +897,18 @@ export default function Retriv_2() {
     return () => obs.disconnect()
   }, [])
 
-  /* Preload team photos in background so carousel transitions are instant */
+  /* Preload team photos & all application images so switching tabs/slides is instant */
   useEffect(() => {
     TEAM_PHOTOS.forEach((photo) => {
       const img = new window.Image()
       img.decoding = "async"
       img.src = photo.image
+    })
+    INDUSTRIES.forEach((item) => {
+      if (!item.image) return
+      const img = new window.Image()
+      img.decoding = "async"
+      img.src = item.image
     })
   }, [])
 
@@ -1453,7 +1459,7 @@ export default function Retriv_2() {
                           }
                         }}
                       >
-                        <img src={item.image} alt="" decoding="async" />
+                        <img src={item.image} alt="" loading="eager" decoding="sync" />
                         <span className="app-image-label">{item.label[lang]}</span>
                       </button>
                     )
