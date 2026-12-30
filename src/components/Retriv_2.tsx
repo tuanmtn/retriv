@@ -72,7 +72,7 @@ const T = {
       "RetriV™ là giải pháp thu hồi dinh dưỡng thế hệ mới, giúp thu hồi đạm và chất béo từ nước thải chế biến thực phẩm ngay tại nguồn. Nguồn dinh dưỡng này có thể được tái ứng dụng để tạo giá trị kinh tế và giảm gánh nặng môi trường.",
     loopAlt: "Vòng tuần hoàn thu hồi dinh dưỡng – bản tiếng Việt",
     appEyebrow: "LĨNH VỰC ỨNG DỤNG",
-    appTitle: "Lĩnh vực ứng dụng",
+    appTitle: "Các ngành ứng dụng tiềm năng",
     appLead:
       "RetriV™ hướng đến các dòng thải giàu dinh dưỡng từ nhiều ngành sản xuất và chế biến.",
     streamHeading: "Dòng thải",
@@ -140,7 +140,7 @@ const T = {
       "RetriV™ is a next-generation solution that recovers proteins and fats from food-processing wastewater at the source. Recovered nutrients can be reused to create economic value and reduce environmental impacts.",
     loopAlt: "Nutrient recovery loop – English version",
     appEyebrow: "APPLICATIONS",
-    appTitle: "Applications",
+    appTitle: "Potential application industries",
     appLead:
       "RetriV™ targets nutrient-rich wastewater from various manufacturing and processing industries.",
     streamHeading: "Waste streams",
@@ -193,89 +193,138 @@ const INDUSTRIES: ReadonlyArray<{
   label: Record<Lang, string>
 }> = [
   {
-    key: "seafood-frozen",
+    key: "seafood",
     group: "protein",
     sector: { vi: "Thủy sản", en: "Seafood" },
-    image: `${ASSET_BASE}/industry-seafood.webp`,
+    image: `${ASSET_BASE}/applications-v2/1a-seafood.jpg`,
+    label: { vi: "Thủy sản", en: "Seafood" },
+  },
+  {
+    key: "seafood-processing",
+    group: "protein",
+    sector: { vi: "Thủy sản", en: "Seafood" },
+    image: `${ASSET_BASE}/applications-v2/1b-seafood-processing.jpg`,
     label: {
-      vi: "Thủy\u00A0sản\nsơ\u00A0chế\u00A0/\u00A0đông\u00A0lạnh",
-      en: "Fresh & frozen\nseafood",
+      vi: "Chế biến\nthủy\u00A0sản",
+      en: "Seafood\nprocessing",
     },
   },
   {
-    key: "surimi",
+    key: "seafood-byproducts",
     group: "protein",
     sector: { vi: "Thủy sản", en: "Seafood" },
-    image: `${ASSET_BASE}/industry-surimi.webp`,
-    label: { vi: "Chả cá", en: "Surimi" },
+    image: `${ASSET_BASE}/applications-v2/1c-seafood-byproducts.jpg`,
+    label: {
+      vi: "Phụ phẩm\nthủy\u00A0sản",
+      en: "Seafood\nby-products",
+    },
   },
   {
-    key: "tempura",
-    group: "protein",
-    sector: { vi: "Thủy sản", en: "Seafood" },
-    image: `${ASSET_BASE}/industry-tempura.webp`,
-    label: { vi: "Tôm tẩm bột", en: "Tempura" },
-  },
-  {
-    key: "slaughter",
+    key: "slaughterhouse",
     group: "mix",
     sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
-    image: `${ASSET_BASE}/industry-slaughter.webp`,
+    image: `${ASSET_BASE}/applications-v2/2a-slaughterhouse.jpg`,
     label: {
-      vi: "Giết mổ &\nchế biến thịt",
-      en: "Slaughter &\nmeat processing",
+      vi: "Giết mổ\nđộng\u00A0vật",
+      en: "Slaughter house",
     },
   },
   {
-    key: "rendering",
+    key: "food-processing",
     group: "mix",
     sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
-    image: `${ASSET_BASE}/industry-rendering.jpg`,
+    image: `${ASSET_BASE}/applications-v2/2b-food-processing.jpg`,
     label: {
-      vi: "Chế biến phụ\u00A0phẩm\nđộng\u00A0vật",
-      en: "Rendering",
+      vi: "Chế biến\nthực\u00A0phẩm",
+      en: "Food\nprocessing",
     },
   },
   {
-    key: "wetpetfood",
-    group: "protein",
+    key: "animal-byproducts",
+    group: "mix",
     sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
-    image: `${ASSET_BASE}/industry-wetpetfood.jpg`,
+    image: `${ASSET_BASE}/applications-v2/2c-animal-byproducts.jpg`,
     label: {
-      vi: "Thức ăn ướt\ncho thú\u00A0cưng",
-      en: "Wet Pet Food",
+      vi: "Phụ phẩm\nđộng\u00A0vật",
+      en: "Animal\nby-products",
     },
   },
   {
-    key: "vegetable",
-    group: "lipid",
-    sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
-    image: `${ASSET_BASE}/industry-vegetable.webp`,
-    label: { vi: "Dầu thực vật", en: "Vegetable oil" },
+    key: "wet-petfood",
+    group: "protein",
+    sector: { vi: "Thức ăn thú cưng", en: "Pet Food" },
+    image: `${ASSET_BASE}/applications-v2/3a-wet-petfood.jpg`,
+    label: { vi: "Thức ăn ướt", en: "Wet food" },
   },
   {
-    key: "coconut",
+    key: "fresh-petfood",
+    group: "protein",
+    sector: { vi: "Thức ăn thú cưng", en: "Pet Food" },
+    image: `${ASSET_BASE}/applications-v2/3b-fresh-petfood.jpg`,
+    label: { vi: "Thức ăn tươi", en: "Fresh food" },
+  },
+  {
+    key: "raw-petfood",
+    group: "protein",
+    sector: { vi: "Thức ăn thú cưng", en: "Pet Food" },
+    image: `${ASSET_BASE}/applications-v2/3c-raw-petfood.jpg`,
+    label: { vi: "Thức ăn raw", en: "Raw food" },
+  },
+  {
+    key: "seed-oil",
     group: "lipid",
     sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
-    image: `${ASSET_BASE}/industry-coconut.webp`,
+    image: `${ASSET_BASE}/applications-v2/4a-seed-oil.jpg`,
+    label: { vi: "Dầu hạt", en: "Seed oil" },
+  },
+  {
+    key: "coconut-oil",
+    group: "lipid",
+    sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
+    image: `${ASSET_BASE}/applications-v2/4b-coconut-oil.jpg`,
     label: { vi: "Dầu dừa", en: "Coconut oil" },
   },
   {
-    key: "dairy",
+    key: "palm-oil",
+    group: "lipid",
+    sector: { vi: "Dầu thực vật", en: "Vegetable Oil" },
+    image: `${ASSET_BASE}/applications-v2/4c-palm-oil.jpg`,
+    label: { vi: "Dầu cọ", en: "Palm oil" },
+  },
+  {
+    key: "milk",
     group: "mix",
     sector: { vi: "Sữa", en: "Dairy" },
-    image: `${ASSET_BASE}/industry-dairy.webp`,
-    label: {
-      vi: "Sữa &\ncác sản\u00A0phẩm từ\u00A0sữa",
-      en: "Dairy &\ndairy products",
-    },
+    image: `${ASSET_BASE}/applications-v2/5a-milk.jpg`,
+    label: { vi: "Sữa", en: "Milk" },
+  },
+  {
+    key: "cheese",
+    group: "mix",
+    sector: { vi: "Sữa", en: "Dairy" },
+    image: `${ASSET_BASE}/applications-v2/5b-cheese.jpg`,
+    label: { vi: "Phô mai", en: "Cheese" },
+  },
+  {
+    key: "butter",
+    group: "mix",
+    sector: { vi: "Sữa", en: "Dairy" },
+    image: `${ASSET_BASE}/applications-v2/5c-butter.jpg`,
+    label: { vi: "Bơ", en: "Butter" },
   },
   {
     key: "chocolate",
     group: "lipid",
     sector: { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
-    image: `${ASSET_BASE}/industry-chocolate.webp`,
+    image: `${ASSET_BASE}/applications-v2/6a-chocolate.jpg`,
     label: { vi: "Chocolate", en: "Chocolate" },
+  },
+  {
+    key: "biscuit",
+    group: "lipid",
+    sector: { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
+    image: `${ASSET_BASE}/applications-v2/6b-biscuit.jpg`,
+    label: { vi: "Bánh quy", en: "Biscuits" },
   },
 ]
 
@@ -316,6 +365,10 @@ function AwardDividerSvg() {
 export default function Retriv_2() {
   const [lang, setLang] = useState<Lang>("vi")
   const [subLang, setSubLang] = useState<SubLang>("org")
+  const [selectedSectorIdx, setSelectedSectorIdx] = useState(0)
+  const [sectorSlideStart, setSectorSlideStart] = useState(0)
+  const [sectorSlideDir, setSectorSlideDir] = useState<"next" | "prev">("next")
+  const [zoomedCardIdx, setZoomedCardIdx] = useState<number | null>(null)
   const [industryIndex, setIndustryIndex] = useState(INDUSTRY_COUNT)
   const [visibleStart, setVisibleStart] = useState(INDUSTRY_COUNT)
   const [visibleCount, setVisibleCount] = useState(3)
@@ -369,14 +422,16 @@ export default function Retriv_2() {
   const OPT3_SECTORS: ReadonlyArray<Record<Lang, string>> = [
     { vi: "Thủy sản", en: "Seafood" },
     { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
+    { vi: "Thức ăn thú cưng", en: "Pet Food" },
     { vi: "Dầu thực vật", en: "Vegetable Oil" },
     { vi: "Sữa", en: "Dairy" },
     { vi: "Bánh kẹo & Cacao", en: "Confectionery & Cocoa" },
   ]
-  const activeSectorIdx = Math.max(
-    0,
-    OPT3_SECTORS.findIndex((s) => s[lang] === activeSectorLabel)
-  )
+  const activeSectorIdx = selectedSectorIdx
+  const activeSectorEn = OPT3_SECTORS[selectedSectorIdx]?.en ?? OPT3_SECTORS[0].en
+  const activeSectorItems = INDUSTRIES.filter((i) => i.sector.en === activeSectorEn)
+  const sectorMaxStart = Math.max(0, activeSectorItems.length - visibleCount)
+  const safeSectorStart = Math.min(sectorSlideStart, sectorMaxStart)
   const dialStepDeg = 360 / OPT3_SECTORS.length
   const dialCumIdxRef = useRef(0)
   const lastSectorIdxRef = useRef(0)
@@ -391,8 +446,36 @@ export default function Retriv_2() {
   }
   const dialAngle = -dialCumIdxRef.current * dialStepDeg
   const jumpToSector = (sectorEn: string) => {
-    const firstIdx = INDUSTRIES.findIndex((i) => i.sector.en === sectorEn)
-    if (firstIdx >= 0) jumpToIndustryDot(firstIdx)
+    const nextIdx = OPT3_SECTORS.findIndex((s) => s.en === sectorEn)
+    if (nextIdx < 0) return
+    if (nextIdx !== selectedSectorIdx) {
+      setSectorSlideDir(nextIdx > selectedSectorIdx ? "next" : "prev")
+      setSelectedSectorIdx(nextIdx)
+    }
+    setSectorSlideStart(0)
+    setZoomedCardIdx(null)
+  }
+  const stepSectorNav = (delta: number) => {
+    setZoomedCardIdx(null)
+    if (visibleCount < activeSectorItems.length) {
+      const nextStart = safeSectorStart + delta
+      if (nextStart >= 0 && nextStart <= sectorMaxStart) {
+        setSectorSlideStart(nextStart)
+        return
+      }
+    }
+    const nextSectorIdx =
+      (selectedSectorIdx + delta + OPT3_SECTORS.length) % OPT3_SECTORS.length
+    setSectorSlideDir(delta > 0 ? "next" : "prev")
+    setSelectedSectorIdx(nextSectorIdx)
+    if (delta < 0) {
+      const prevItems = INDUSTRIES.filter(
+        (i) => i.sector.en === OPT3_SECTORS[nextSectorIdx].en
+      )
+      setSectorSlideStart(Math.max(0, prevItems.length - visibleCount))
+    } else {
+      setSectorSlideStart(0)
+    }
   }
 
   /* Keep active sector tab centered inside horizontal scroll rail on mobile (mirrors EcosystemVnf) */
@@ -785,22 +868,7 @@ export default function Retriv_2() {
     return () => obs.disconnect()
   }, [])
 
-  useEffect(() => {
-    if (industryPaused) return
-    const mql = window.matchMedia("(prefers-reduced-motion: reduce)")
-    if (mql.matches) return
-    const id = window.setInterval(() => {
-      if (
-        industryVisibleRef.current &&
-        !document.hidden &&
-        Date.now() - lastIndustryActionRef.current >= 4700
-      ) {
-        lastIndustryActionRef.current = Date.now()
-        stepIndustryRef.current(1, false)
-      }
-    }, 500)
-    return () => window.clearInterval(id)
-  }, [industryPaused])
+  /* Auto-slide intentionally disabled for Applications per feedback */
 
   /* Team carousel auto-play */
   useEffect(() => {
@@ -1321,38 +1389,37 @@ export default function Retriv_2() {
           </div>
 
           <div className="hr-main reveal">
-            <div
-              className="opt3-right"
-              onMouseEnter={() => setIndustryPaused(true)}
-              onMouseLeave={() => setIndustryPaused(false)}
-            >
+            <div className="opt3-right">
               <div className="app-expand-wrap opt3-expand-wrap">
                 <div
                   ref={industryPanelRef}
-                  className={`app-expand ${industryHoveredIdx !== null ? "has-hover" : ""}`}
-                  data-no-transition={ringNoTransition ? "true" : undefined}
+                  key={activeSectorEn}
+                  className={[
+                    "app-expand",
+                    zoomedCardIdx !== null ? "has-hover" : "",
+                    sectorSlideDir === "prev" ? "hr-rail-prev" : "hr-rail-next",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   aria-label={t.appTitle}
-                  onPointerLeave={(e) => {
-                    if (e.pointerType === "mouse") {
-                      clearHoverIntent()
-                      setIndustryHoveredIdx(null)
-                    }
-                  }}
                   onKeyDown={(e) => {
                     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                       e.preventDefault()
-                      stepIndustry(e.key === "ArrowRight" ? 1 : -1, true)
+                      stepSectorNav(e.key === "ArrowRight" ? 1 : -1)
                     }
                   }}
                 >
-                  {INDUSTRY_RING.map((item, idx) => {
-                    const lastVisible = visibleStart + visibleCount - 1
-                    const isHidden = idx < visibleStart || idx > lastVisible
-                    const isExpanded = !isHidden && industryHoveredIdx === idx
+                  {activeSectorItems.map((item, idx) => {
+                    const lastVisible = Math.min(
+                      activeSectorItems.length - 1,
+                      safeSectorStart + visibleCount - 1
+                    )
+                    const isHidden = idx < safeSectorStart || idx > lastVisible
+                    const isExpanded = !isHidden && zoomedCardIdx === idx
                     const isLastVisible = idx === lastVisible
                     return (
                       <button
-                        key={`${item.key}-${idx}`}
+                        key={item.key}
                         type="button"
                         data-industry-index={idx}
                         tabIndex={isHidden ? -1 : 0}
@@ -1367,29 +1434,10 @@ export default function Retriv_2() {
                         ]
                           .filter(Boolean)
                           .join(" ")}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === "mouse" && !isHidden) {
-                            clearHoverIntent()
-                            hoverIntentTimerRef.current = window.setTimeout(() => {
-                              setIndustryHoveredIdx(idx)
-                              hoverIntentTimerRef.current = null
-                            }, 140)
-                          }
-                        }}
-                        onPointerDown={(e) => {
-                          if (e.pointerType !== "mouse" && !isHidden) {
-                            lastIndustryActionRef.current = Date.now()
-                            setIndustryHoveredIdx(idx)
-                          }
-                        }}
-                        onPointerUp={(e) => {
-                          if (e.pointerType !== "mouse") {
-                            setIndustryHoveredIdx(null)
-                          }
-                        }}
-                        onPointerCancel={() => setIndustryHoveredIdx(null)}
                         onClick={() => {
-                          activateIndustry(idx, true)
+                          if (!isHidden) {
+                            setZoomedCardIdx((prev) => (prev === idx ? null : idx))
+                          }
                         }}
                       >
                         <img src={item.image} alt="" decoding="async" />
@@ -1405,7 +1453,7 @@ export default function Retriv_2() {
                   type="button"
                   className="opt3-arrow-btn prev"
                   aria-label={t.prevApp}
-                  onClick={() => stepIndustry(-1, true)}
+                  onClick={() => stepSectorNav(-1)}
                 >
                   <svg viewBox="0 0 28 24" fill="none" aria-hidden="true">
                     <path
@@ -1418,16 +1466,16 @@ export default function Retriv_2() {
                   </svg>
                 </button>
                 <div className="carousel-dots" aria-label={t.appTitle}>
-                  {INDUSTRIES.map((item, idx) => {
-                    const isActive = idx === activeIndustryDot
+                  {OPT3_SECTORS.map((sec, idx) => {
+                    const isActive = idx === selectedSectorIdx
                     return (
                       <button
-                        key={item.key}
+                        key={sec.en}
                         type="button"
                         className={isActive ? "active" : ""}
                         aria-current={isActive ? "true" : undefined}
-                        aria-label={item.label[lang]}
-                        onClick={() => jumpToIndustryDot(idx)}
+                        aria-label={sec[lang]}
+                        onClick={() => jumpToSector(sec.en)}
                       />
                     )
                   })}
@@ -1436,7 +1484,7 @@ export default function Retriv_2() {
                   type="button"
                   className="opt3-arrow-btn next"
                   aria-label={t.nextApp}
-                  onClick={() => stepIndustry(1, true)}
+                  onClick={() => stepSectorNav(1)}
                 >
                   <svg viewBox="0 0 28 24" fill="none" aria-hidden="true">
                     <path
@@ -2242,12 +2290,29 @@ html{
   white-space:nowrap;
   transition:color .24s ease, border-color .28s ease;
 }
+.retriv-page .hr-rail-item:focus{
+  outline:none;
+}
 .retriv-page .hr-rail-item:hover{
   color:var(--rt-navy);
 }
 .retriv-page .hr-rail-item.is-active{
   color:var(--rt-blue);
   border-bottom-color:var(--rt-blue);
+}
+.retriv-page .app-expand.hr-rail-next{
+  animation:hr-rail-in-right .42s cubic-bezier(.22,.61,.36,1) both;
+}
+.retriv-page .app-expand.hr-rail-prev{
+  animation:hr-rail-in-left .42s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes hr-rail-in-right{
+  from{opacity:.35; transform:translateX(28px);}
+  to{opacity:1; transform:translateX(0);}
+}
+@keyframes hr-rail-in-left{
+  from{opacity:.35; transform:translateX(-28px);}
+  to{opacity:1; transform:translateX(0);}
 }
 .retriv-page .hr-controls{
   display:flex;
@@ -2307,13 +2372,13 @@ html{
     padding-top:14px;
   }
   .retriv-page .hr-controls .carousel-dots{
-    gap:6px;
+    gap:4px;
   }
   .retriv-page .hr-controls .carousel-dots button{
-    width:7px; height:7px;
+    width:5px; height:5px;
   }
   .retriv-page .hr-controls .carousel-dots button.active{
-    width:20px;
+    width:16px;
   }
 }
 
