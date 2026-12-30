@@ -868,6 +868,19 @@ export default function Retriv_2() {
     return () => obs.disconnect()
   }, [])
 
+  /* Click outside zoomed card collapses it back to normal size */
+  useEffect(() => {
+    if (zoomedCardIdx === null) return
+    const handleOutside = (e: Event) => {
+      const target = e.target as HTMLElement | null
+      if (!target?.closest(".app-image-card")) {
+        setZoomedCardIdx(null)
+      }
+    }
+    document.addEventListener("pointerdown", handleOutside)
+    return () => document.removeEventListener("pointerdown", handleOutside)
+  }, [zoomedCardIdx])
+
   /* Auto-slide intentionally disabled for Applications per feedback */
 
   /* Team carousel auto-play */
