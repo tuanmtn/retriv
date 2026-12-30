@@ -213,7 +213,7 @@ const INDUSTRIES: ReadonlyArray<{
     key: "seafood-byproducts",
     group: "protein",
     sector: { vi: "Thủy sản", en: "Seafood" },
-    image: `${ASSET_BASE}/applications-v2/1c-seafood-byproducts.jpg`,
+    image: `${ASSET_BASE}/applications-v2/1c-seafood-byproducts.jpg?v=2`,
     label: {
       vi: "Phụ phẩm\nthủy\u00A0sản",
       en: "Seafood\nby-products",
@@ -243,7 +243,7 @@ const INDUSTRIES: ReadonlyArray<{
     key: "animal-byproducts",
     group: "mix",
     sector: { vi: "Thịt & Phụ phẩm", en: "Meat & By-products" },
-    image: `${ASSET_BASE}/applications-v2/2c-animal-byproducts.jpg`,
+    image: `${ASSET_BASE}/applications-v2/2c-animal-byproducts.jpg?v=2`,
     label: {
       vi: "Phụ phẩm\nđộng\u00A0vật",
       en: "Animal\nby-products",
