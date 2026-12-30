@@ -1409,62 +1409,76 @@ export default function Retriv_2() {
 
           <div className="hr-main reveal">
             <div className="opt3-right">
-              <div className="app-expand-wrap opt3-expand-wrap">
-                <div
-                  ref={industryPanelRef}
-                  key={activeSectorEn}
-                  className={[
-                    "app-expand",
-                    zoomedCardIdx !== null ? "has-hover" : "",
-                    sectorSlideDir === "prev" ? "hr-rail-prev" : "hr-rail-next",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  aria-label={t.appTitle}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-                      e.preventDefault()
-                      stepSectorNav(e.key === "ArrowRight" ? 1 : -1)
-                    }
-                  }}
-                >
-                  {activeSectorItems.map((item, idx) => {
-                    const lastVisible = Math.min(
-                      activeSectorItems.length - 1,
-                      safeSectorStart + visibleCount - 1
-                    )
-                    const isHidden = idx < safeSectorStart || idx > lastVisible
-                    const isExpanded = !isHidden && zoomedCardIdx === idx
-                    const isLastVisible = idx === lastVisible
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        data-industry-index={idx}
-                        tabIndex={isHidden ? -1 : 0}
-                        aria-hidden={isHidden || undefined}
-                        aria-pressed={isExpanded}
-                        aria-label={item.label[lang]}
-                        className={[
-                          "app-image-card",
-                          isExpanded ? "expanded" : "",
-                          isHidden ? "is-hidden" : "",
-                          isLastVisible ? "is-last-visible" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        onClick={() => {
-                          if (!isHidden) {
-                            setZoomedCardIdx((prev) => (prev === idx ? null : idx))
-                          }
-                        }}
-                      >
-                        <img src={item.image} alt="" loading="eager" decoding="sync" />
-                        <span className="app-image-label">{item.label[lang]}</span>
-                      </button>
-                    )
-                  })}
-                </div>
+              <div
+                ref={industryPanelRef}
+                className="app-expand-wrap opt3-expand-wrap hr-panels-stage"
+                aria-label={t.appTitle}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                    e.preventDefault()
+                    stepSectorNav(e.key === "ArrowRight" ? 1 : -1)
+                  }
+                }}
+              >
+                {OPT3_SECTORS.map((sec, secIdx) => {
+                  const isPanelActive = secIdx === selectedSectorIdx
+                  const items = INDUSTRIES.filter((i) => i.sector.en === sec.en)
+                  const maxS = Math.max(0, items.length - visibleCount)
+                  const start = isPanelActive ? Math.min(sectorSlideStart, maxS) : 0
+                  const lastVis = Math.min(items.length - 1, start + visibleCount - 1)
+                  return (
+                    <div
+                      key={sec.en}
+                      aria-hidden={!isPanelActive || undefined}
+                      className={[
+                        "app-expand hr-sector-panel",
+                        isPanelActive ? "is-active" : "is-inactive",
+                        isPanelActive && zoomedCardIdx !== null ? "has-hover" : "",
+                        isPanelActive
+                          ? sectorSlideDir === "prev"
+                            ? "hr-rail-prev"
+                            : "hr-rail-next"
+                          : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      {items.map((item, idx) => {
+                        const isHidden = idx < start || idx > lastVis
+                        const isExpanded =
+                          isPanelActive && !isHidden && zoomedCardIdx === idx
+                        const isLastVisible = idx === lastVis
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            data-industry-index={idx}
+                            tabIndex={!isPanelActive || isHidden ? -1 : 0}
+                            aria-hidden={!isPanelActive || isHidden || undefined}
+                            aria-pressed={isExpanded}
+                            aria-label={item.label[lang]}
+                            className={[
+                              "app-image-card",
+                              isExpanded ? "expanded" : "",
+                              isHidden ? "is-hidden" : "",
+                              isLastVisible ? "is-last-visible" : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                            onClick={() => {
+                              if (isPanelActive && !isHidden) {
+                                setZoomedCardIdx((prev) => (prev === idx ? null : idx))
+                              }
+                            }}
+                          >
+                            <img src={item.image} alt="" loading="eager" decoding="sync" />
+                            <span className="app-image-label">{item.label[lang]}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )
+                })}
               </div>
 
               <div className="hr-controls">
@@ -2324,19 +2338,39 @@ html{
 .retriv-page .hr-rail-item.is-active:hover{
   color:var(--rt-white);
 }
+.retriv-page .hr-panels-stage{
+  position:relative;
+  display:block;
+  overflow:hidden;
+}
+.retriv-page .hr-sector-panel.is-inactive{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  z-index:0;
+}
+.retriv-page .hr-sector-panel.is-active{
+  position:relative;
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  z-index:1;
+}
 .retriv-page .app-expand.hr-rail-next{
-  animation:hr-rail-in-right .42s cubic-bezier(.22,.61,.36,1) both;
+  animation:hr-rail-in-right .38s cubic-bezier(.22,.61,.36,1) both;
 }
 .retriv-page .app-expand.hr-rail-prev{
-  animation:hr-rail-in-left .42s cubic-bezier(.22,.61,.36,1) both;
+  animation:hr-rail-in-left .38s cubic-bezier(.22,.61,.36,1) both;
 }
 @keyframes hr-rail-in-right{
-  from{opacity:.35; transform:translateX(28px);}
-  to{opacity:1; transform:translateX(0);}
+  from{opacity:.55; transform:translate3d(20px, 0, 0);}
+  to{opacity:1; transform:translate3d(0, 0, 0);}
 }
 @keyframes hr-rail-in-left{
-  from{opacity:.35; transform:translateX(-28px);}
-  to{opacity:1; transform:translateX(0);}
+  from{opacity:.55; transform:translate3d(-20px, 0, 0);}
+  to{opacity:1; transform:translate3d(0, 0, 0);}
 }
 .retriv-page .hr-controls{
   display:flex;
@@ -2632,7 +2666,7 @@ html{
   margin-right:var(--app-gap);
   overflow:hidden; padding:0; border:0;
   border-radius:var(--rt-radius-card);
-  cursor:pointer; isolation:isolate; background:var(--rt-navy);
+  cursor:pointer; isolation:isolate; background:#e6f2f8;
   opacity:1;
   transition:
     flex-grow .48s cubic-bezier(.22,.61,.36,1),
