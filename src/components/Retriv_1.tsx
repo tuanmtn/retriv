@@ -282,8 +282,8 @@ const INDUSTRIES: ReadonlyArray<{
 const TEAM_PHOTOS: ReadonlyArray<{
   image: string
   title: Record<Lang, string>
-}> = Array.from({ length: 13 }, (_, idx) => ({
-  image: `${ASSET_BASE}/circular-vision/${idx + 1}.jpg`,
+}> = Array.from({ length: 11 }, (_, idx) => ({
+  image: `${ASSET_BASE}/circular-vision/${idx + 1}.jpg?v=2`,
   title: {
     vi: `Đội ngũ RetriV™ ${idx + 1}`,
     en: `RetriV™ team ${idx + 1}`,

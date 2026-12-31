@@ -253,14 +253,14 @@ const INDUSTRIES: ReadonlyArray<{
     key: "wet-petfood",
     group: "protein",
     sector: { vi: "Thức ăn thú cưng", en: "Pet Food" },
-    image: `${ASSET_BASE}/applications-v2/3a-wet-petfood.jpg`,
+    image: `${ASSET_BASE}/applications-v2/3a-wet-petfood.jpg?v=2`,
     label: { vi: "Thức ăn ướt", en: "Wet food" },
   },
   {
     key: "fresh-petfood",
     group: "protein",
     sector: { vi: "Thức ăn thú cưng", en: "Pet Food" },
-    image: `${ASSET_BASE}/applications-v2/3b-fresh-petfood.jpg`,
+    image: `${ASSET_BASE}/applications-v2/3b-fresh-petfood.jpg?v=2`,
     label: { vi: "Thức ăn tươi", en: "Fresh food" },
   },
   {
@@ -331,8 +331,8 @@ const INDUSTRIES: ReadonlyArray<{
 const TEAM_PHOTOS: ReadonlyArray<{
   image: string
   title: Record<Lang, string>
-}> = Array.from({ length: 13 }, (_, idx) => ({
-  image: `${ASSET_BASE}/circular-vision/${idx + 1}.jpg`,
+}> = Array.from({ length: 11 }, (_, idx) => ({
+  image: `${ASSET_BASE}/circular-vision/${idx + 1}.jpg?v=2`,
   title: {
     vi: `Đội ngũ RetriV™ ${idx + 1}`,
     en: `RetriV™ team ${idx + 1}`,
